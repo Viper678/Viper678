@@ -1,5 +1,5 @@
 import re,json,sys,glob,os,numpy as np
-D='/home/user/dataarts/3-dreams-of-black/tests/asset_viewer/files/models/animals_uncompressed/'
+D=__import__('os').environ['ROME']+'/tests/asset_viewer/files/models/animals_uncompressed/'
 out=sys.argv[1]
 for n in "wolf elk deer moose bison bearBrown bearBlack eagle horse mountainlion fox vulture raven cow goat rabbit owl stork raccoon".split():
     s=open(D+n+'.js').read()

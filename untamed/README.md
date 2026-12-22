@@ -15,10 +15,11 @@ Watch: [`untamed.mp4`](untamed.mp4) (1920x1080, 24 fps, 2.39:1 letterbox, stereo
 | Opening | `fg.py`, `dawn.py` | Parallax push-in with ray-marched valley mist |
 | Finishing | `post.py`, `eaglefix.py` | Temporal denoise, frame interpolation, volumetric dust and fog, film tone curve, bloom, grain |
 | Titles | `titles.py` | Cards, and a two-ink print made from a rendered frame |
-| Sound | `music.py` | Score and every effect (howl, bugle, growl, hooves, water) synthesised from scratch |
+| Sound | `music.py`, `master.sh` | Score and every effect (howl, bugle, growl, hooves, water) synthesised from scratch |
 | Edit | `edl.py`, `assemble.py` | Cut on a 90 bpm grid, 16 frames per beat, and encoded with ffmpeg |
 
-The scripts read a work folder from the `WS` environment variable (it holds `src/`, `work/` and `dl/`).
+The scripts read a work folder from the `WS` environment variable (it holds `src/`, `work/` and `dl/`) and the
+mesh repository checkout from `ROME`.
 They need Python with `bpy`, `numpy`, `scipy`, `opencv-python-headless`, `OpenEXR`, `rasterio`, `pillow` and
 `soundfile`, plus ffmpeg. A full render takes several hours on 4 CPU cores.
 

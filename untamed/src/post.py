@@ -73,7 +73,7 @@ C=dict(
  elk=dict(sun=(-60,11),sunc=(1.5,1.02,.62),amb=(.10,.13,.17),rho=.012,H=1.0,nb=.10,nf=.16,far=150,exp=1.22,air=.0004,con=1.62,piv=.44,sharp=.9,sat=1.25),
  wolf=dict(sun=(118,17),sunc=(1.0,.78,.60),amb=(.13,.18,.26),rho=.006,H=.9,nf=.3,far=80,exp=1.25,dust=.35,pr=.22,plife=14,air=.0010,con=1.72,piv=.50,sharp=1.1,sat=1.3,high=(.02,.008,-.015),shadow=(-.02,0,.03),tnr=0),
  bison=dict(sun=(-30,14),sunc=(2.6,1.5,.72),amb=(.16,.11,.07),rho=.0025,H=1.6,nf=.22,far=110,exp=.85,dust=.045,pr=.75,plife=34,air=.0002,sat=1.28,btint=(1,.8,.55),con=1.8,piv=.48,sharp=1.0,tnr=0),
- eagle=dict(sun=(-105,22),sunc=(.4,.36,.3),amb=(.05,.06,.08),rho=0,air=0,far=20,exp=1.05),
+ eagle=dict(sun=(-105,22),sunc=(.4,.36,.3),amb=(.05,.06,.08),rho=0,air=0,far=20,exp=1.05,con=1.42,tnr=.04),
  bear=dict(sun=(60,15),sunc=(1.7,1.25,.82),amb=(.10,.13,.15),rho=.009,H=.6,nb=.05,nf=.28,far=70,exp=1.42,air=.0005,rays=.10,con=1.6,piv=.43,sharp=.9,sat=1.25),
  bearhead=dict(sun=(-86,14),sunc=(1.0,.7,.4),amb=(.07,.08,.09),rho=.008,far=70,exp=1.5,air=.0009,con=1.42,sharp=.8),
  horses=dict(sun=(104,13),sunc=(1.7,1.1,.62),amb=(.14,.12,.11),rho=.003,H=1.4,nf=.22,far=110,exp=1.2,dust=.055,pr=.6,plife=32,air=.0004,sat=1.24,btint=(1,.8,.55),con=1.62,piv=.45,sharp=.65,tnr=0),

@@ -22,9 +22,9 @@ def gait(A,name):
         if low.sum()>2: v.append(np.median(b[:494][low,1]-a[:494][low,1]))
     return abs(np.median(v))*n if v else np.ptp(A[0][:,1])*2.2
 def herd_phase(name): pass
-def grassfield(ext,near,cols,h=.55,dens=(90,28),trans=.5,seedheads=.3,wind=.13,hf=None,gm=None,n=260,seed=0,wd=.006,mask=None,ws=1.):
+def grassfield(ext,near,cols,h=.55,dens=(90,28),trans=.5,seedheads=.3,wind=.13,hf=None,gm=None,n=260,seed=0,wd=.006,mask=None,ws=1.,rough=.45):
     """ext=(x0,x1,y0,y1); near=(x0,x1,y0,y1) denser zone"""
-    rng=np.random.default_rng(seed); m=grass_mat(*cols,trans=trans); c=coll('clumps')
+    rng=np.random.default_rng(seed); m=grass_mat(*cols,trans=trans,rough=rough); c=coll('clumps')
     for i in range(7): link(bpy.data.objects.new(f'c{i}',blade_mesh(f'c{i}',34,h,wd,.13,rng,bend=.75,m=m,seedheads=seedheads if i%2 else 0)),c)
     c2=coll('clumps_far')
     for i in range(5): link(bpy.data.objects.new(f'd{i}',blade_mesh(f'd{i}',60,h,wd*2.0,.36,rng,bend=.7,segs=3,m=m,seedheads=seedheads*.6)),c2)
@@ -42,14 +42,14 @@ def shot(f): SH[f.__name__]=f; return f
 def elk():
     """bull elk walking through misty gold meadow, Tetons behind"""
     hf=lambda x,y: .10*fbm(x,y,3,3,.35)+.012*np.clip(y-6,0,None)*0
-    sun_az=-88; sky(sun_az,9,.085,dust=2.0); sun(sun_az,11,6.5,(1,.70,.43),.8)
+    sun_az=114; sky(sun_az,11,.085,dust=2.0); sun(sun_az,14,6.5,(1,.70,.43),.8)
     plate_card(P_+'dawn_h.exr',900,34,0,.95,(0,0,1.5),pitch=5.4,zoff=-14)
     cols=((.05,.045,.018),(.30,.215,.085),(.62,.46,.22))
     g,_=grassfield((-60,60,-2,150),(-8,8,-1,17),cols,h=.50,dens=(38,2.6),hf=hf,seed=1,wind=.10,seedheads=.45)
     rng=np.random.default_rng(4); nm=needle_mat(); bm=bark_mat('pine',(.6,.55,.5)); cs=[conifer(f'con{i}',15+3*i,i,0,nm,bm,dens=.75) for i in range(3)]
     pts=[(x+rng.normal(0,2),y) for x,y in zip(np.r_[rng.uniform(-75,-14,34),rng.uniform(17,80,32),rng.uniform(-30,40,16)],np.r_[rng.uniform(62,125,34),rng.uniform(58,120,32),rng.uniform(125,148,16)])]; treeline(cs,pts,rng,(.6,1.15),hf)
-    a=Animal('elk',None,strands=170000,rad=.95,seg=5); adv=walk_advance(a.rig,.60)*a.sc; T=38.; bg=[]
-    c2=coll('cow'); b=Animal('elk',None,strands=26000,rad=1.,seg=4,coll_=c2,seed=5); b.ob.data.materials[1]=b.ob.data.materials[0]
+    a=Animal('elk',None,strands=520000,rad=1.,seg=5,sub=3); adv=walk_advance(a.rig,.60)*a.sc; T=38.; bg=[]
+    c2=coll('cow'); b=Animal('elk',None,strands=150000,rad=1.,seg=4,coll_=c2,seed=5); b.ob.data.materials[1]=b.ob.data.materials[0]
     cow=b.rest.copy(); cow[494:]=cow[494:].mean(0)*0+cow[np.argmin(cow[:494,1])] # hide antlers inside head
     es=[inst(c2,(x,y,float(hf(np.array(x),np.array(y)))),(0,0,r),s) for x,y,r,s in((-7.5,31,-1.2,.92),(-3.5,36,1.75,.86),(8,41,-1.9,.9),(12.5,37,-1.5,.9),(4.5,47,1.4,.85))]
     cam=camera((0,0,1.),(0,9,1.),62,2.4,9.)
@@ -63,7 +63,7 @@ def elk():
         up.first=False
         def cf(t): x=P(t)[1]; h=hand(t,.012); return (np.array([-1.0+.010*t,.0+.004*t,1.02])+h,np.array([-1.0+.0135*t+.3,10,1.32])+h*1.5,10.0-.0)
         keycam(cam,cf,f)
-    up.first=True; return up,104,dict(mist=(2,170))
+    up.first=True; return up,104,dict(sh=.35,mist=(2,170))
 def runner(a,A,speed,T,x0,y0,head,hf=None,z=0.,phase0=0.):
     """galloping placement: returns P(t)->(cage verts native, world xyz). head=direction angle (0 = +x)"""
     ca,sa=math.cos(head),math.sin(head)
@@ -80,28 +80,28 @@ def kicks(P,T,f0,f1,n,sp,dt,seed,spread=.25,up=(1.,3.),floor=-9,life=60,z=0.,per
 def wolf():
     """wolf running through snowy pines, slow motion, side tracking"""
     hf=lambda x,y: .16*fbm(x,y,8,4,.33)+.05*fbm(x,y,9,3,1.7)
-    sky(112,9,.12,dust=1.0,tint=(.95,.98,1.05)); sun(118,17,6.5,(1,.76,.54),.8)
+    sky(112,9,.12,dust=1.0,tint=(.95,.98,1.05)); sun(118,17,6.5,(1,.84,.68),.8)
     plate_card(P_+'moran_h.exr',900,36,0,.8,(0,0,1.5),pitch=6,zoff=-14)
     g=ground(-22,60,-4,70,900,hf,snow_mat()); rng=np.random.default_rng(12); nm=needle_mat((.012,.026,.014),(.03,.05,.024),snow=.95); bm=bark_mat('pine',(.55,.5,.47)); cs=[conifer(f'w{i}',9+4*i,20+i,1,nm,bm,dens=.9,crown=.05,width=.2) for i in range(4)]
     pts=[(x,y) for x,y in zip(rng.uniform(-14,46,90),rng.uniform(12.5,55,90)) if not(abs(x-8-y*.25)<3.2 and y<45)]; treeline(cs,pts,rng,(.6,1.1),hf); 
-    a=Animal('wolf','grey',strands=170000,rad=.95); A=gbase(a.A); T=30.; sp=gait(A,'wolf')*a.sc/T; P=runner(a,A,sp,T,-1.,7.6,.05,hf,-.05); dt=.45/24
-    sm_,t,bs,out=mat('sn'); bs.inputs['Base Color'].default_value=(.9,.93,.97,1); e=kicks(P,T,-10,100,260,.9,dt*1.0,3,up=(.3,2.4)); b=Bits(e,sm_,.0075,3,drag=1.2,rnd=True)
+    a=Animal('wolf','grey',strands=460000,rad=1.,sub=3); A=gbase(a.A); T=30.; sp=gait(A,'wolf')*a.sc/T; P=runner(a,A,sp,T,-1.,7.6,.05,hf,-.05); dt=.45/24
+    sm_,t,bs,out=mat('sn'); bs.inputs['Base Color'].default_value=(.9,.93,.97,1); e=kicks(P,T,-10,100,1500,.9,dt*1.0,3,up=(.2,2.6)); b=Bits(e,sm_,.0030,3,drag=1.2,rnd=True)
     fl=rng.uniform([-6,1.5,0],[26,22,5],(2600,3)); fe=dict(t0=np.full(2600,-200.),p=fl+[0,0,1.2],v=np.stack([rng.normal(-.25,.15,2600),rng.normal(0,.1,2600),rng.uniform(-.05,.05,2600)],1),life=np.full(2600,999.),dt=dt); fk=Bits(fe,sm_,.0040,5,g=.25,drag=.8,rnd=True)
     cam=camera((0,0,1),(0,8,1),75,2.2,8)
     def up(f):
         a.frame=a.time=f; a.pose(P(f-.25)[0],P(f+.25)[0]); b.pose(f); fk.pose(f)
         def cf(t): x=P(t)[1][0]; h=hand(t,.02,2); return (np.array([-1.+(x+1.)*.93+.1,.2,.62])+h,np.array([x+.18,7.7,.52])+h*.6,7.4)
         keycam(cam,cf,f)
-    return up,74,dict(mist=(2,120),extra=lambda f:dict(puffs=[list(P(q)[1])+[f-q] for q in np.arange(f-40,f,T/2) ]))
+    return up,74,dict(sh=.17,mist=(2,120),extra=lambda f:dict(puffs=[list(P(q)[1])+[f-q] for q in np.arange(f-40,f,T/2) ]))
 @shot
 def bison():
     """stampede at sunset, dust"""
     hf=lambda x,y: .10*fbm(x,y,18,3,.25)
-    sky(-22,11,.12,dust=3.0,tint=(1.15,.95,.78)); sun(-58,14,8.,(1,.62,.33),1.0); plate_card(P_+'gold_h.exr',900,38,0,.62,(0,0,1.2),pitch=6.6,zoff=-14)
+    sky(-22,11,.12,dust=3.0,tint=(1.15,.95,.78)); sun(-96,15,8.,(1,.64,.36),1.0); plate_card(P_+'gold_h.exr',900,38,0,.62,(0,0,1.2),pitch=6.6,zoff=-14)
     cols=((.045,.036,.016),(.25,.17,.065),(.52,.36,.16)); g,_=grassfield((-60,60,-2,140),(-12,12,1,20),cols,h=.24,dens=(30,2.6),hf=hf,seed=2,wind=.10,seedheads=.3,wd=.005)
     T=20.; V=[]; 
     for i in range(3):
-        c=coll(f'b{i}'); a=Animal('bison',None,strands=(130000,60000,60000)[i],rad=1.,coll_=c,seed=i); dress(a,'bison'); a.A2=gbase(a.A); V.append((a,c,.33*i))
+        c=coll(f'b{i}'); a=Animal('bison',None,strands=(460000,240000,240000)[i],rad=1.,sub=3,coll_=c,seed=i); dress(a,'bison'); a.A2=gbase(a.A); V.append((a,c,.33*i))
     a0=V[0][0]; sp=gait(a0.A2,'bison')*a0.sc/T*.92; rng=np.random.default_rng(3); H=math.radians(-24); d=np.array([math.cos(H),math.sin(H)]); n_=np.array([-d[1],d[0]])
     lay=[(0,-4.2,0,1.),(1,-1.5,3.1,1.),(2,-7.6,2.2,.93),(1,-10.8,-.3,.97),(2,2.6,6.8,1.02),(0,-5.2,7.2,.95),(1,-13.5,4.9,.9),(2,-2.,11.5,.96),(0,6.5,11.,.98),(1,-9.,11.,1.),(2,-17,8.5,.9),(0,-14.,14.,.95),(1,2.,16.5,.95),(2,11,17,.97),(1,-20,14,.95),(0,-7,20,1.),(2,-25,3.5,.95),(1,7,24,1.)]
     C0=np.array([2.5,12.5]); I=[(inst(V[k][1]),along,lat,s_) for k,along,lat,s_ in lay]
@@ -119,17 +119,17 @@ def bison():
         for k,al,la,s_ in lay: 
             for q in np.arange(f-46,f+1,8): out.append(list(W(al,la,q))+[f-q])
         return dict(puffs=out)
-    return up,88,dict(mist=(2,140),extra=ex)
+    return up,88,dict(sh=.2,mist=(2,140),extra=ex)
 @shot
 def eagle():
     """bald eagle soaring before the Tetons"""
     sky(-100,18,.10); sun(-105,22,6.,(1,.86,.70),.6); pc=plate_card(P_+'dawn_h.exr',900,34,-6.5,1.,(0,0,0),pitch=5.2)
-    b=Bird('eagle',2.15); sp=[np.ptp(X[:,0]) for X in b.A]; flat=int(np.argmax(sp)); n=len(b.A); cam=camera((0,0,0),(0,9,1),80,2.8,9.); print('flat',flat,n)
+    from feather import Eagle; b=Eagle(2.15); sp=[np.ptp(X[:,0]) for X in b.A]; flat=int(np.argmax(sp)); n=len(b.A); cam=camera((0,0,0),(0,9,1),80,2.8,9.); print('flat',flat,n)
     lv=b.A[(flat)%n]
     def P(t):
-        k=float(sm(np.array(t),6,34)); ph=(flat/n)-1.0+k*1.0+.02*math.sin(t*.09)*k; p=cyc(b.A,ph)*b.sc; roll=-.42+.16*math.sin(t*.045+.3); c,s_=math.cos(roll),math.sin(roll); x,z=p[:,0].copy(),p[:,2].copy(); p[:,0]=c*x+s_*z; p[:,2]=-s_*x+c*z; p=rotz(p,math.radians(38)); return p+np.array([-2.5+.040*t,12.2-.034*t,1.75-.004*t])
+        k=float(sm(np.array(t),6,34)); ph=(flat/n)-1.0+k*1.0+.02*math.sin(t*.09)*k; p=cyc(b.A,ph)*b.sc; roll=-.42+.16*math.sin(t*.045+.3); c,s_=math.cos(roll),math.sin(roll); x,z=p[:,0].copy(),p[:,2].copy(); p[:,0]=c*x+s_*z; p[:,2]=-s_*x+c*z; p=rotz(p,math.radians(38)); return p+np.array([-1.95+.030*t,8.9-.024*t,1.22-.003*t])
     def up(f): b.pose(P(f-.25),P(f+.25)); keycam(cam,lambda t:(np.array([0,0,0.]),np.array([-1.75+.0285*t,10,1.22])+hand(t,.02,5),10.6-.03*t),f)
-    return up,72,dict(mist=(2,120))
+    return up,72,dict(sh=.35,mist=(2,120))
 def water_mat(rip=1.,flow=(0,1.2),deep=(.010,.016,.014),tscale=1.):
     m,t,bs,out=mat('water'); g=t.N.new('ShaderNodeNewGeometry'); fr=t.N.new('ShaderNodeValue'); fr.name='T'; P=g.outputs['Position']; Tn=fr.outputs[0]; mv=t.vmath('ADD',P,t.comb(t.math('MULTIPLY',Tn,-flow[0]),t.math('MULTIPLY',Tn,-flow[1]),t.math('MULTIPLY',Tn,.35))); n1=t.noise(1.1,4,t.vmath('MULTIPLY',mv,(1.,.55,1.)),dist=.6); n2=t.noise(4.5,4,mv,dist=.9); n3=t.noise(15,3,mv); h=t.math('ADD',t.math('ADD',n1,t.math('MULTIPLY',n2,.33)),t.math('MULTIPLY',n3,.07)); bp=t.add('ShaderNodeBump',Strength=1.,Distance=.12*rip,Height=h)
     a=t.add('ShaderNodeAttribute',{'attribute_name':'foam'}).outputs['Fac']; fn=t.noise(7,7,mv,rough=.68,dist=1.); fo=t.ramp(t.math('ADD',t.math('MULTIPLY',a,1.0),t.math('MULTIPLY',fn,.9)),.92,1.18); c=t.mix(deep,(.72,.76,.78),fo); t.set(bs,'Base Color',c); t.set(bs,'Roughness',t.math('ADD',.035,t.math('MULTIPLY',fo,.6))); bs.inputs['IOR'].default_value=1.33; bs.inputs['Specular IOR Level'].default_value=.6; t.L.new(bp.outputs[0],bs.inputs['Normal']); return m,fr
@@ -175,8 +175,8 @@ def horses():
     """wild horses at a gallop, backlit"""
     hf=lambda x,y: .10*fbm(x,y,28,3,.25); sky(100,12,.13,dust=1.8); sun(104,13,7.,(1,.70,.43),.8); plate_card(P_+'moran_h.exr',900,36,5.5,.85,(0,0,1.2),pitch=6.2,zoff=-16,flip=True)
     cols=((.05,.04,.017),(.28,.19,.075),(.58,.41,.19)); grassfield((-60,60,-2,130),(-10,10,0,17),cols,h=.42,dens=(30,2.6),hf=hf,seed=5,wind=.13,seedheads=.4)
-    T=23.; V=[]; specs=[('bay',26000,0.),('black',16000,.37),('buckskin',16000,.68),('grey',14000,.18)]
-    for i,(v,n,ph) in enumerate(specs): c=coll(f'h{i}'); a=Animal('horse',v,strands=n,coll_=c,seed=i,seg=4,rad=.22,sub=3,glossy=True); dress(a,'horse',v); a.A2=gbase(a.A); V.append((a,c,ph))
+    T=23.; V=[]; specs=[('bay',480000,0.),('black',260000,.37),('buckskin',260000,.68),('grey',200000,.18)]
+    for i,(v,n,ph) in enumerate(specs): c=coll(f'h{i}'); a=Animal('horse',v,strands=n,coll_=c,seed=i,seg=4,rad=1.05 if n>4e5 else .95,sub=3,glossy=True); dress(a,'horse',v); a.A2=gbase(a.A); V.append((a,c,ph))
     sp=gait(V[0][0].A2,'horse')*V[0][0].sc/T; lay=[(0,.2,8.6,1.),(1,-2.4,10.6,1.),(2,1.6,11.6,.98),(3,-3.6,13.4,.97),(1,-.6,15.,.95),(0,-6.2,12.,.97),(2,-6.5,16.5,.95),(0,2.6,18.,.95)]; I=[(inst(V[k][1]),x,y,s_) for k,x,y,s_ in lay]
     drift=[.0,.012,-.010,.008,.0,.01,0,0]
     def W(j,x,y,t): X=x+sp*(t-40)+drift[j]*(t-40); return np.array([X,y-.03*X,float(hf(X,y-.03*X))])
@@ -186,18 +186,18 @@ def horses():
         for a,c,ph in V: a.frame=a.time=f; a.pose(*[rotz(cyc(a.A2,ph+t/T),math.radians(90)-.03) for t in(f-.25,f+.25)])
         for j,(o,x,y,s_) in enumerate(I): o.scale=(s_,)*3; keyT(o,W(j,x,y,f-.25),W(j,x,y,f+.25),f)
         B.pose(f); cx=lambda t: sp*(t-40)*.97; keycam(cam,lambda t:(np.array([cx(t)-.4,.2,.95])+hand(t,.05,7),np.array([cx(t)-.35+.004*t,9,1.18])+hand(t,.04,8),8.3),f)
-    return up,76,dict(mist=(2,130),extra=lambda f:dict(puffs=[list(W(j,x,y,q))+[f-q] for j,(_,x,y,_s) in enumerate(lay) for q in np.arange(f-40,f+1,8)]))
+    return up,76,dict(sh=.17,mist=(2,130),extra=lambda f:dict(puffs=[list(W(j,x,y,q))+[f-q] for j,(_,x,y,_s) in enumerate(lay) for q in np.arange(f-40,f+1,8)]))
 @shot
 def deer():
     """doe leaping through sunlit forest meadow"""
-    hf=lambda x,y: .12*fbm(x,y,38,3,.3); sky(72,17,.10,dust=1.6); sun(74,19,7.5,(1,.76,.50),.7); plate_card(P_+'dawn_h.exr',900,34,2,.9,(0,0,1.5),pitch=5.8,zoff=-14,flip=True)
-    cols=((.035,.05,.014),(.13,.16,.045),(.40,.36,.14)); grassfield((-45,45,-2,90),(-7,7,1,15),cols,h=.27,dens=(44,4.5),hf=hf,seed=7,wind=.12,seedheads=.25,wd=.005)
+    hf=lambda x,y: .12*fbm(x,y,38,3,.3); sky(114,19,.10,dust=1.6); sun(116,21,7.,(1,.77,.52),.7); plate_card(P_+'dawn_h.exr',900,34,2,.9,(0,0,1.5),pitch=5.8,zoff=-14,flip=True)
+    cols=((.030,.040,.012),(.105,.125,.038),(.27,.23,.095)); grassfield((-45,45,-2,90),(-7,7,1,15),cols,h=.33,dens=(62,5.),hf=hf,seed=7,wind=.12,seedheads=.35,wd=.0034,trans=.32,rough=.72)
     rng=np.random.default_rng(9); nm=needle_mat(); bm=bark_mat('pine',(.7,.62,.55)); cs=[conifer(f'd{i}',14+4*i,60+i,0,nm,bm,dens=.8,crown=.16) for i in range(3)]; treeline(cs,[(x,y) for x,y in zip(rng.uniform(-40,40,95),rng.uniform(19,80,95)) if abs(x-1-y*.1)>2.5],rng,(.6,1.15),hf)
-    a=Animal('deer',None,strands=150000,rad=.9); A=gbase(a.A); T=34.; sp=gait(A,'deer')*a.sc/T; P=runner(a,A,sp,T,-2.9,8.6,-.06,hf,.02,.1); c=coll('d2'); b=Animal('deer',None,strands=60000,coll_=c,seed=4); PB=runner(b,A,sp*.97,T*1.03,-5.6,11.6,-.05,hf,.02,.55); link(bpy.data.objects.new('ix',None)); ib=inst(c)
+    a=Animal('deer',None,strands=460000,rad=1.0,sub=3); A=gbase(a.A); T=34.; sp=gait(A,'deer')*a.sc/T; P=runner(a,A,sp,T,-2.9,8.6,-.06,hf,.02,.1); c=coll('d2'); b=Animal('deer',None,strands=220000,rad=.95,coll_=c,seed=4); PB=runner(b,A,sp*.97,T*1.03,-5.6,11.6,-.05,hf,.02,.55); link(bpy.data.objects.new('ix',None)); ib=inst(c)
     cam=camera((0,0,1),(0,9,1),58,2.6,8.4)
     def up(f):
         a.frame=a.time=b.frame=b.time=f; a.pose(P(f-.25)[0],P(f+.25)[0]); b.pose(PB(f-.25)[0],PB(f+.25)[0]); keycam(cam,lambda t:(np.array([P(t)[1][0]*.80-.2,.1,1.05])+hand(t,.03,9),np.array([P(t)[1][0]*.93+.34,8.6,1.17])+hand(t,.03,11),8.3),f)
-    return up,50,dict(mist=(2,110))
+    return up,50,dict(sh=.17,mist=(2,110))
 @shot
 def cougar():
     """mountain lion stalking through tall grass toward camera, dusk"""
@@ -221,12 +221,12 @@ def wolfeye():
 @shot
 def elkhead():
     """elk bugling close up, breath backlit"""
-    hf=lambda x,y: .1*fbm(x,y,3,3,.35); sky(-75,9,.09,dust=2.2); sun(-75,11,6.2,(1,.68,.42),.8); plate_card(P_+'dawn_h.exr',900,34,-14,.9,(0,0,1.5),pitch=5.4,zoff=-14); cols=((.05,.045,.018),(.30,.215,.085),(.62,.46,.22)); grassfield((-40,40,2,110),(-6,6,3,16),cols,h=.5,dens=(16,2.6),hf=hf,seed=1,wind=.1); rng=np.random.default_rng(4); nm=needle_mat(); bm=bark_mat(); cs=[conifer(f'con{i}',15+3*i,i,0,nm,bm,dens=.7) for i in range(3)]; treeline(cs,[(x,y) for x,y in zip(rng.uniform(-50,50,50),rng.uniform(45,100,50))],rng,(.6,1.1),hf)
-    a=Animal('elk',None,strands=300000,rad=1.,seg=5); cam=camera((0,0,1.5),(0,4,1.5),85,2.4,4)
+    hf=lambda x,y: .1*fbm(x,y,3,3,.35); sky(100,11,.09,dust=2.2); sun(104,14,6.2,(1,.68,.42),.8); plate_card(P_+'dawn_h.exr',900,34,-14,.9,(0,0,1.5),pitch=5.4,zoff=-14); cols=((.05,.045,.018),(.30,.215,.085),(.62,.46,.22)); grassfield((-40,40,2,110),(-6,6,3,16),cols,h=.5,dens=(16,2.6),hf=hf,seed=1,wind=.1); rng=np.random.default_rng(4); nm=needle_mat(); bm=bark_mat(); cs=[conifer(f'con{i}',15+3*i,i,0,nm,bm,dens=.7) for i in range(3)]; treeline(cs,[(x,y) for x,y in zip(rng.uniform(-50,50,50),rng.uniform(45,100,50))],rng,(.6,1.1),hf)
+    a=Animal('elk',None,strands=620000,rad=1.,seg=5,sub=3); cam=camera((0,0,1.5),(0,4,1.5),85,2.4,4)
     def P(t): k=float(sm(np.array(t),2,30)); p=bend_neck(a.rest,.34+.42*k+.012*math.sin(t*.3)*k,-.16,a.rest); p=rotz(p,math.radians(90-16)); return p+np.array([-1.05,5.6,-.02])/a.sc
     H=P(40)[a.headv].mean(0)*a.sc; print('head',H)
     def up(f): a.frame=a.time=f; a.pose(P(f-.25),P(f+.25)); keycam(cam,lambda t:(np.array([-.25,.2,1.25])+hand(t,.01,4),H+np.array([-.36+.0006*t,0,.18])+hand(t,.006,2),5.2),f)
-    return up,60,dict(mist=(2,120),extra=lambda f:dict(head=[float(x) for x in P(f)[a.headv].mean(0)*a.sc]))
+    return up,60,dict(sh=.35,mist=(2,120),extra=lambda f:dict(head=[float(x) for x in P(f)[a.headv].mean(0)*a.sc]))
 @shot
 def howl():
     """wolf howling on a ridge against a huge low sun"""
@@ -250,7 +250,7 @@ def bearhead():
 def go(name,f0,f1,step,spp,scale,out):
     sc=reset(1280,536,spp); sc.render.resolution_percentage=int(scale*100); bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
     c=sc.cycles; c.adaptive_min_samples=6; c.adaptive_threshold=.04
-    up,n,meta=SH[name](); f1=min(f1,n) if f1>0 else n; ms=wild.SC.world.mist_settings; ms.start,ms.depth=meta['mist']; ms.falloff='LINEAR'; wild.SC.view_layers[0].use_pass_mist=True
+    up,n,meta=SH[name](); sc.render.motion_blur_shutter=meta.get('sh',.5); f1=min(f1,n) if f1>0 else n; ms=wild.SC.world.mist_settings; ms.start,ms.depth=meta['mist']; ms.falloff='LINEAR'; wild.SC.view_layers[0].use_pass_mist=True
     im=sc.render.image_settings
     try: im.media_type='MULTI_LAYER_IMAGE'
     except Exception: pass

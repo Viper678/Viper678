@@ -97,17 +97,17 @@ def coat(name,variant,X,src,ncol):
         col=lerp(np.tile(pal(.30,.19,.105),(n,1)),pal(.42,.29,.17),back*.5); col=lerp(col,pal(.075,.042,.024),np.clip(neck*1.1,0,1)); col=lerp(col,pal(.12,.07,.04),head*.8); col=lerp(col,pal(.09,.05,.03),leg*.9); col=lerp(col,pal(.10,.06,.035),belly*.8); col=lerp(col,pal(.62,.47,.30),np.clip(rump+tail,0,1)*.9)
         L=.022+.05*neck-.012*head-.012*lowleg; under=neck*pad(1-sm(c[:,2],100,125),0); L=L+.07*under; lay=.9-.25*under
     elif name in('deer','pronghorn'):
-        col=lerp(np.tile(pal(.30,.135,.055),(n,1)),pal(.17,.075,.035),back*.7); col=lerp(col,pal(.70,.62,.50),belly); col=lerp(col,pal(.30,.19,.11),lowleg*.6); col=lerp(col,pal(.72,.66,.56),tail*.8); thr=neck*pad(1-sm(c[:,2],108,122),0); col=lerp(col,pal(.6,.5,.38),thr*.6); L=.017+.012*tail-.009*head-.008*lowleg
+        col=lerp(np.tile(pal(.205,.125,.072),(n,1)),pal(.105,.066,.042),back*.8); col=lerp(col,pal(.72,.67,.58),belly); col=lerp(col,pal(.29,.19,.115),lowleg*.7); col=lerp(col,pal(.78,.74,.67),tail*.8); thr=neck*pad(1-sm(c[:,2],108,122),0); up_=neck*pad(sm(-c[:,1],62,82)*(1-sm(c[:,2],112,124)),0); col=lerp(col,pal(.74,.69,.60),np.clip(up_*1.3,0,1)); col=lerp(col,pal(.34,.25,.17),thr*.5*(1-up_)); chin=head*pad(1-sm(c[:,2],110,122),0); col=lerp(col,pal(.72,.67,.58),chin*.85); L=.023+.030*tail-.013*head-.012*lowleg+.006*belly; lay=.90-.05*(1-head)
     elif name=='wolf':
-        P={'grey':((.20,.165,.13),(.055,.05,.047),(.50,.43,.34)),'black':((.028,.026,.026),(.012,.011,.011),(.09,.08,.07)),'white':((.62,.57,.50),(.42,.38,.33),(.78,.74,.68))}[variant or 'grey']
+        P={'grey':((.185,.172,.158),(.040,.038,.038),(.56,.525,.475)),'black':((.028,.026,.026),(.012,.011,.011),(.09,.08,.07)),'white':((.62,.57,.50),(.42,.38,.33),(.78,.74,.68))}[variant or 'grey']
         col=lerp(np.tile(pal(*P[0]),(n,1)),pal(*P[1]),np.clip(back+.5*tail,0,1)*.8); col=lerp(col,pal(*P[2]),np.clip(belly+lowleg*.85,0,1)); face=head*pad(1-sm(c[:,2],128,146),0); col=lerp(col,pal(*P[2]),face*.8); thr=neck*pad(1-sm(c[:,2],100,120),0); col=lerp(col,pal(*P[2]),thr*.6)
         L=.045+.045*neck+.055*tail+.012*belly-.03*head-.024*lowleg; lay=.72-.0*neck; k=1.
     elif name in('bearBrown','bearBlack'):
         b=pal(.115,.058,.030) if name=='bearBrown' else pal(.018,.014,.012); col=np.tile(b,(n,1)); hump=pad(sm(-c[:,1],-60,0)*sm(c[:,2],115,140),0.)*(1-head); col=lerp(col,b*2.3,np.clip(hump+neck*.5,0,1)*.6); col=lerp(col,b*.45,leg*.85); col=lerp(col,b*1.7,head*.5)
         L=.075+.03*neck+.02*belly-.05*head-.02*lowleg; lay=.70
     elif name=='horse':
-        P={'bay':((.145,.050,.018),(.010,.007,.006)),'black':((.018,.013,.011),(.008,.007,.007)),'buckskin':((.42,.25,.11),(.02,.014,.011)),'chestnut':((.21,.07,.025),(.25,.10,.04)),'grey':((.42,.40,.38),(.16,.15,.15)),'palomino':((.48,.28,.11),(.75,.66,.52))}[variant or 'bay']
-        col=np.tile(pal(*P[0]),(n,1)); pts=np.clip(lowleg*1.3+.5*head*pad(1-sm(c[:,2],112,130),0),0,1); col=lerp(col,pal(*P[1]) if variant not in('chestnut','palomino') else pal(*P[0])*.9,pts*.9); L=.0085-.003*head; lay=.97
+        P={'bay':((.118,.045,.019),(.010,.007,.006)),'black':((.018,.013,.011),(.008,.007,.007)),'buckskin':((.42,.25,.11),(.02,.014,.011)),'chestnut':((.21,.07,.025),(.25,.10,.04)),'grey':((.42,.40,.38),(.16,.15,.15)),'palomino':((.48,.28,.11),(.75,.66,.52))}[variant or 'bay']
+        col=np.tile(pal(*P[0]),(n,1)); pts=np.clip(lowleg*1.3+.5*head*pad(1-sm(c[:,2],112,130),0),0,1); col=lerp(col,pal(*P[1]) if variant not in('chestnut','palomino') else pal(*P[0])*.9,pts*.9); L=.0135-.006*head-.004*lowleg; lay=.93
     elif name=='mountainlion':
         col=lerp(np.tile(pal(.36,.215,.115),(n,1)),pal(.27,.15,.075),back*.7); col=lerp(col,pal(.66,.56,.44),belly); mz=head*pad(1-sm(c[:,2],112,126),0); col=lerp(col,pal(.62,.52,.42),mz*.8); L=.017+.006*belly+.01*tail-.008*head; lay=.88
     elif name=='fox':
@@ -158,19 +158,21 @@ def muscles(V,N):
     def blob(c,r,h): return h*np.exp(-((y-c[0])/r[0])**2-((z-c[1])/r[1])**2)
     d+=line((-.22,1.42),(-.44,1.14),.010,.028)+line((-.34,1.50),(-.56,1.17),-.016,.030)+line((-.13,1.36),(-.18,1.02),-.018,.034)+blob((-.28,1.13),(.075,.10),.020)+line((-.33,1.22),(-.36,1.0),-.010,.022)
     d+=line((-.54,1.22),(-.80,1.46),-.013,.022)+line((-.40,1.54),(-.74,1.62),-.008,.030)+blob((-.60,1.46),(.11,.07),.010)+blob((-.47,1.12),(.05,.09),.014)
-    rb=sm(y,-.06,.02)*(1-sm(y,.34,.44))*sm(z,.92,1.0)*(1-sm(z,1.24,1.36)); d+=.0036*np.sin((y+.10*(z-1.1))*2*np.pi/.062)*rb
-    d+=blob((.49,1.30),(.060,.095),-.014)+blob((.565,1.42),(.040,.040),.018)+line((.46,1.12),(.57,.98),-.012,.028)+blob((.74,1.30),(.11,.10),.012)
+    rb=sm(y,-.06,.02)*(1-sm(y,.34,.44))*sm(z,.92,1.0)*(1-sm(z,1.24,1.36)); d+=.0022*np.sin((y+.10*(z-1.1))*2*np.pi/.062)*rb
+    d+=blob((.49,1.30),(.075,.11),-.009)+blob((.565,1.42),(.040,.040),.018)+line((.46,1.12),(.57,.98),-.012,.028)+blob((.74,1.30),(.11,.10),.012)
     d+=line((.95,1.34),(.94,.98),-.016,.022)+line((.80,1.24),(.85,.92),-.011,.028)+line((.64,1.24),(.68,1.02),-.008,.030)+blob((1.0,1.14),(.045,.12),.010)+blob((.84,.82),(.055,.07),.014)+line((.93,.84),(1.02,.68),-.012,.014)
     d+=blob((-.35,.86),(.035,.085),.012)+line((-.295,.96),(-.29,.70),-.008,.012)+blob((-.29,.53),(.05,.035),.006)
     d+=blob((-.86,1.45),(.060,.055),.010)+line((-.79,1.52),(-.80,1.40),-.010,.014)+line((-.93,1.47),(-1.07,1.42),.007,.011)+line((-.95,1.42),(-1.08,1.37),-.006,.014)+blob((-1.165,1.385),(.016,.018),-.014)
-    return d*lat
+    # legs: cannon, knee/hock, fetlock, pastern, hoof
+    g=lambda c,w,h: h*np.exp(-((z-c)/w)**2); lg=1-sm(z,.60,.78); fr=y<0; leg=np.where(fr,g(.505,.050,.0075)+g(.33,.12,-.0075),g(.60,.055,.0060)+g(.36,.13,-.0065))+g(.150,.028,.0085)+g(.092,.022,-.0060)+g(.022,.030,.0075); gro=-.0045*np.exp(-((np.abs(N[:,1])-.35)/.25)**2)*np.exp(-((z-.33)/.12)**2)
+    return d*lat*.62+(leg+gro)*lg
 def antler_mat():
     m,t,bs,out=mat('antler'); g=t.N.new('ShaderNodeNewGeometry'); tc=t.N.new('ShaderNodeTexCoord'); a=t.add('ShaderNodeAttribute',{'attribute_name':'tipw'}); n=t.noise(35,8,tc.outputs['Object'],rough=.65); c=t.mix((.09,.052,.028),(.24,.16,.095),n); t.set(bs,'Base Color',t.mix(c,(.62,.52,.40),a.outputs['Fac'])); bs.inputs['Roughness'].default_value=.5; bp=t.add('ShaderNodeBump',Strength=.7,Distance=.008,Height=n); t.L.new(bp.outputs[0],bs.inputs['Normal']); return m
 def eye_mat(iris=(.03,.015,.008),sg=1):
     m,t,bs,out=mat('eye'); tc=t.N.new('ShaderNodeTexCoord'); ax=np.array([sg*.86,-.50,.02]); ax/=np.linalg.norm(ax); d=t.vmath('DOT_PRODUCT',t.vmath('NORMALIZE',tc.outputs['Object']),tuple(ax)); n=t.noise(14,3,tc.outputs['Object']); ic=t.mix(iris,tuple(np.array(iris)*.35),t.ramp(n,.35,.7)); c=t.mix((.05,.032,.025),ic,t.ramp(d,.66,.72)); c=t.mix(c,(.002,.002,.002),t.ramp(d,.925,.94)); c=t.mix(c,(.004,.003,.003),t.math('MULTIPLY',t.ramp(d,.66,.72),t.math('SUBTRACT',1.,t.ramp(d,.72,.78))))
     t.set(bs,'Base Color',c); bs.inputs['Roughness'].default_value=.12; bs.inputs['Coat Weight'].default_value=1; bs.inputs['Coat Roughness'].default_value=.01; bs.inputs['Emission Strength'].default_value=0; return m
 EARS=(([118,134,114,98,113,115],[99,100,148,152,136,135,151],[98,99,100,113,114,115,116,118,134,135,136,137,148,149,150,151,152]),([303,281,316,264,315],[265,266,314,318,317],[264,265,266,281,301,302,303,314,315,316,317,318]))
-EARK=dict(wolf=(1.75,.62),fox=(1.35,.7),elk=(1.15,.9),deer=(1.1,.95),mountainlion=(1.05,1.),horse=(1.15,.9))
+EARK=dict(wolf=(1.95,.62),fox=(1.35,.7),elk=(1.15,.9),deer=(1.72,1.12),mountainlion=(1.05,1.),horse=(1.15,.9))
 def ears(P,name):
     if name not in EARK: return P
     k,tp=EARK[name]; P=P.copy()
@@ -178,7 +180,8 @@ def ears(P,name):
         B=P[b].mean(0); ax=P[t].mean(0)-B; ln=np.linalg.norm(ax); ax/=ln; d=P[al]-B; h=d@ax; q=np.clip(h/ln,0,1.3); side=d-h[:,None]*ax; P[al]=B+ax*(h*np.where(h>0,k,1))[:,None]+side*(1-(1-tp)*q)[:,None]
     return P
 EYECOL=dict(wolf=(.42,.22,.04),fox=(.35,.17,.03),mountainlion=(.32,.26,.10),bearBrown=(.05,.022,.008),bearBlack=(.05,.022,.008),elk=(.035,.016,.007),deer=(.03,.014,.007),horse=(.03,.014,.007),bison=(.02,.01,.006),moose=(.03,.014,.007))
-EYEK=dict(wolf=.74,fox=.75,mountainlion=.9,bearBrown=.62,elk=1.,deer=1.05,horse=1.15,moose=.9)
+EYEK=dict(wolf=.74,fox=.75,mountainlion=.9,bearBrown=.62,elk=1.12,deer=1.2,horse=1.15,moose=.9)
+EYEK['horse']=.98
 class Animal:
     """furred animal; call .pose(PA,PB) with cage verts at shutter open/close (in native units, already posed)"""
     def __init__(s,name,variant=None,strands=120000,rad=1.,sub=2,coll_=None,seed=0,seg=5,length=1.,rest=None,glossy=False):
@@ -204,18 +207,29 @@ class Animal:
             s.disp=muscles(V,s.normals(V)); dk=.012 if variant=='bay' else .010; k_=1-sm(R[:,2],.42,.72); k_=np.maximum(k_,np.maximum(sm(R[:,1],1.05,1.10),sm(R[:,1],1.0,1.05)*(np.abs(R[:,0])<.07))*(R[:,2]>.7)); k_=np.maximum(k_,.75*(1-sm(R[:,1],-1.20,-1.08)))
             if variant!='grey': ct['col']=ct['col']*(1-k_[:,None])+np.array([dk,dk*.8,dk*.7])*k_[:,None]
             else: ct['col']=ct['col']*(1-.75*k_[:,None])
+        s.cut=np.zeros(n)
+        if name=='horse': # tail below the dock and mane are grown as hair, not modelled
+            dock={33,289,290,123,124,285,119,34,458,457,459}; adj={}
+            for t_ in s.T.tolist():
+                for a_ in t_: adj.setdefault(a_,set()).update(t_)
+            seen={36}; st_=[36]
+            while st_:
+                for b_ in adj[st_.pop()]:
+                    if b_ not in seen and b_ not in dock: seen.add(b_); st_.append(b_)
+            if len(seen)<90: s.cut[list(seen)]=1
+            ct['dens']=ct['dens']*(1-s.cut)
         # finer variation
         vc=s.M@ct['col']; s.dens=np.asarray(s.M@ct['dens']); Lv=s.M@ct['L']; layv=s.M@ct['lay']; Dv=s.M@ct['dir']; hv=s.M@ct['head']
         rng=np.random.default_rng(seed); 
         s.coll=coll_ or SC.collection
-        me=mesh(name,V,s.Q,coat_mat(variant=='grey') if glossy else skin_mat()); s.ob=link(bpy.data.objects.new(name,me),s.coll); attr(me,'col','FLOAT_COLOR','POINT',np.c_[vc,np.ones(len(vc))]); attr(me,'bare','FLOAT','POINT',1-np.clip(s.dens,0,1)); attr(me,'rest','FLOAT_VECTOR','POINT',V); 
+        me=mesh(name,V,s.Q if s.cut.sum()==0 else s.Q[(s.M@s.cut)[s.Q].min(1)<.93],coat_mat(variant=='grey') if glossy else skin_mat()); s.ob=link(bpy.data.objects.new(name,me),s.coll); attr(me,'col','FLOAT_COLOR','POINT',np.c_[vc,np.ones(len(vc))]); attr(me,'bare','FLOAT','POINT',1-np.clip(s.dens,0,1)); attr(me,'rest','FLOAT_VECTOR','POINT',V); 
         if n>494 and name!='bison':
             me.materials.append(antler_mat()); ex=np.asarray(s.M[:,494:].sum(1)).ravel(); mi=(ex[s.Q].mean(1)>.6).astype('i4'); me.polygons.foreach_set('material_index',mi); hz=V[:,2]; b=hz[ex>.9]; from_head=np.linalg.norm(V-V[ex>.9][np.argmin(hz[ex>.9])],axis=1); attr(me,'tipw','FLOAT','POINT',sm(from_head,.55*from_head[ex>.9].max(),1.0*from_head[ex>.9].max())*(ex>.5))
         attr(me,'pA','FLOAT_VECTOR','POINT',V); attr(me,'pB','FLOAT_VECTOR','POINT',V); shutter(s.ob)
         # eyes
         s.eo=[]
         for V_,sg in s.eyes:
-            import bmesh; bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=20,v_segments=12,radius=1); em_=bpy.data.meshes.new('eye'); bm.to_mesh(em_); bm.free(); em_.shade_smooth(); em_.materials.append(eye_mat(EYECOL.get(name,(.03,.015,.008)),sg)); o=link(bpy.data.objects.new('eye',em_),s.coll); r=(EYEK.get(name,1.)*.95*np.linalg.norm(R[V_]-R[V_].mean(0),axis=1).max() if name!='bison' else .024); s.eo.append((o,V_,r))
+            import bmesh; bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=20,v_segments=12,radius=1); em_=bpy.data.meshes.new('eye'); bm.to_mesh(em_); bm.free(); em_.shade_smooth(); em_.materials.append(eye_mat(EYECOL.get(name,(.03,.015,.008)),sg)); o=link(bpy.data.objects.new('eye',em_),s.coll); r=(EYEK.get(name,1.)*.95*np.linalg.norm(R[V_]-R[V_].mean(0),axis=1).max() if name!='bison' else .034); s.eo.append((o,V_,r))
         # ---- strands
         Q=s.Q; e1=V[Q[:,1]]-V[Q[:,0]]; e2=V[Q[:,3]]-V[Q[:,0]]; ar=np.linalg.norm(np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]),axis=1)/2
         w=ar*np.clip(s.dens[Q].mean(1),0,1)*(1+2.5*np.clip(hv[Q].mean(1),0,1)); f=rng.choice(len(Q),strands,p=w/w.sum()); u=rng.random(strands); v=rng.random(strands)
@@ -241,7 +255,31 @@ class Animal:
         s.loc=np.stack([np.einsum('ijk,ik->ij',P,T1),np.einsum('ijk,ik->ij',P,T2),np.einsum('ijk,ik->ij',P,nn)],2).astype('f4')
         c=np.einsum('ij,ijk->ik',s.bw,vc[q]); c=c*rng.lognormal(0,.20,(strands,1))*(1+.10*rng.normal(0,1,(strands,3))*.5)*(1+.25*wob[:,None])
         if name=='wolf': band=rng.random(strands)<.35; c[band&(L>.03)]*=.35
+        if name=='deer': bd=rng.random(strands); c[bd<.22]*=.42; c[bd>.86]=c[bd>.86]*1.55+.02
         if name.startswith('bear'): tp=rng.random(strands)<.18; c[tp]*=2.2
+        if name=='horse':
+            y_,z_=root[:,1],root[:,2]; g_=np.random.default_rng(3+seed); ctrs=root[g_.choice(strands,900,replace=False)]; dd=cKDTree(ctrs).query(root,2)[0]; ring=sm(dd[:,1]-dd[:,0],.0,.030); body_=sm(z_,.85,1.0)*sm(y_,-.45,-.2); dap={'grey':.75,'buckskin':.16,'bay':.10,'black':.12}.get(variant or 'bay',.1); c=c*(1-dap*(1-ring)*body_)[:,None]*(1+dap*.45*ring*body_)[:,None]
+            top=sm(z_,1.25,1.5)*sm(y_,-.3,0); c=c*(1-.22*top)[:,None]; low=1-sm(z_,.95,1.15); c=lerp(c,c*1.25+.012,low*.35*(z_>.75)); du=(1-sm(z_,.15,.75))*rng.uniform(0,1,strands)**1.5; c=lerp(c,pal(.17,.125,.08),du*.42)
+            if variant in(None,'bay'): sock=((y_>.55)&(root[:,0]<.02)&(z_<.30+.02*np.sin(root[:,1]*60))); c[sock]=pal(.62,.58,.52)*rng.lognormal(0,.1,(int(sock.sum()),1))
+        if name=='wolf': # black-tipped saddle, tail tip and nape; pale cheeks, brows and legs
+            y0=R[:494,1].min(); y_,z_=root[:,1],root[:,2]; h_=np.einsum('ij,ij->i',s.bw,hv[q]); tz_=np.interp(y_,[y0+.30,y0+.45,0,.45],[.80,.74,.70,.70]); jt=rng.normal(0,.03,strands); sad=sm(z_+jt,tz_-.10,tz_+.0)*(h_<.5); c=c*(1-.62*sad)[:,None]; shl=sm(z_+jt,.42,.56)*(1-sm(z_+jt,.58,.68))*(h_<.5); c=c*(1+.22*shl)[:,None]
+            hh=h_>.5; yy=y_-y0; ez=.5*(R[492,2]+R[493,2]); ey_=.5*(R[492,1]+R[493,1]); br=hh&(z_>ez+.012)&(yy>.05); c[br]*=.62; ck=hh&(z_+jt*.3<ez-.012)&(yy>.03); c[ck]=c[ck]*.35+pal(.44,.41,.37)*.75; de=np.minimum(np.linalg.norm(root-R[492],axis=1),np.linalg.norm(root-R[493],axis=1)); bw_=(de>.016)&(de<.030)&(z_>ez+.006); c[bw_]=pal(.50,.46,.41); c[hh&(np.abs(root[:,0])<.012)&(z_>ez-.03)&(yy>.03)&(yy<.12)]*=.55; c[(y_>.62)&(rng.random(strands)<.55)]*=.4
+        if name=='bison': # near-black head and bonnet, dark shanks and hooves, sun-bleached cape
+            y_,z_=root[:,1],root[:,2]; h_=np.einsum('ij,ij->i',s.bw,hv[q]); c*=(1-.62*np.clip(h_,0,1))[:,None]; zc_=s.A[:,:,2].min(0); zc_=ip1(s.M@((zc_-zc_.min())*s.sc)); lg=1-sm(zc_,.25,.55); c=lerp(c,c*.33,lg); c[zc_<.085+rng.normal(0,.006,strands)]=pal(.016,.013,.012); ec=[R[v_].mean(0) for v_,_ in s.eyes]; de=np.min([np.linalg.norm(root-e_,axis=1) for e_ in ec],0); P[de<.040]*=.10; c[de<.075]*=.35; P[(de<.085)&(de>=.040)]*=.45
+            s.loc=np.stack([np.einsum('ijk,ik->ij',P,T1),np.einsum('ijk,ik->ij',P,T2),np.einsum('ijk,ik->ij',P,nn)],2).astype('f4'); cp=(y_<.1)&(z_>1.35)&(h_<.4); c[cp]*=1.45
+        if name=='elk': # pale eye ring and chin, black nose, grizzled flank
+            y0=R[:494,1].min(); yy=root[:,1]-y0; hs=np.einsum('ij,ij->i',s.bw,hv[q])>.5; er=np.linalg.norm(R[484]-R[492]); de=np.minimum(np.linalg.norm(root-R[492],axis=1),np.linalg.norm(root-R[493],axis=1)); jt=rng.normal(0,.003,strands); zc=np.interp(root[:,1],[y0,y0+.42],[R[:494][R[:494,1]<y0+.05,2].mean(),R[492,2]]); up=root[:,2]-zc
+            chin=hs&(yy<.20)&(up<-.045+jt); c[chin]=c[chin]*.4+pal(.24,.18,.12); ring=(de+jt>er*1.4)&(de+jt<er*2.0); c[ring]=c[ring]*.5+pal(.15,.105,.07); c[hs&(yy+jt<.045)]=pal(.016,.013,.012); sd_=(~hs)&(rng.random(strands)<.20); c[sd_]*=.5
+        if name=='deer': # face: dark forehead and nose bridge, white eye ring, muzzle band and chin, black nose
+            y0=R[:494,1].min(); yy=root[:,1]-y0; hs=np.einsum('ij,ij->i',s.bw,hv[q])>.5; er=np.linalg.norm(R[484]-R[492]); de=np.minimum(np.linalg.norm(root-R[492],axis=1),np.linalg.norm(root-R[493],axis=1)); jt=rng.normal(0,.0025,strands)
+            zc=np.interp(root[:,1],[y0,y0+.32],[R[:494][R[:494,1]<y0+.04,2].mean(),R[492,2]]); up=root[:,2]-zc; br=hs&(yy>.03)&(up>.012)&(np.abs(root[:,0])<.030); c[br]=c[br]*.50; fo=hs&(up>.030)&(yy>.12); c[fo]*=.72
+            chin=hs&(yy<.20)&(up<-.022+jt); c[chin]=pal(.66,.61,.53)*rng.lognormal(0,.12,(int(chin.sum()),1)); mb=hs&(yy+jt>.028)&(yy+jt<.055)&(np.abs(root[:,0])>.008); c[mb]=pal(.68,.63,.55); eb=hs&(yy+jt>.055)&(yy+jt<.074)&(up<.012); c[eb]=pal(.045,.030,.022)
+            ring=(de+jt>er*1.45)&(de+jt<er*2.15); c[ring]=pal(.60,.54,.45); dk_=de+jt<=er*1.45; c[dk_]=pal(.030,.020,.015); ns_=hs&(yy+jt<.026); c[ns_]=pal(.012,.010,.010)
+        if name in('horse','deer','elk','bison'): # streaky coat variation, a centimetre across and several long, following the lie of the hair
+            g2=np.random.default_rng(11+seed); st_=0
+            for lam,am in((.020,.55),(.045,.6),(.12,.55)):
+                ct_=g2.uniform(root.min(0),root.max(0),(int(9/(lam*lam*3.2)),3)); w3=np.array([1.,.38,.8]); val=g2.normal(0,1,len(ct_)); dd,ii=cKDTree(ct_*w3).query(root*w3,4); ww=np.exp(-(dd/(lam*.8))**2)+1e-9; st_=st_+am*(ww*val[ii]).sum(1)/ww.sum(1)
+            c=c*np.exp((.17 if name=='horse' else .20)*st_)[:,None]
         c=np.clip(c,.002,.95)
         cu=bpy.data.hair_curves.new(name+'_fur'); cu.add_curves([seg]*strands); r0=(.00016+.0011*np.clip(L,0,.12)/.12*.25)*rad*np.sqrt(120000/strands)*2.0
         prof=np.array([1,1,.9,.65,.12]) if seg==5 else np.interp(t_,[0,.5,1],[1,.9,.12])
@@ -263,7 +301,7 @@ class Animal:
             o.scale=(r,)*3; L_=[]
             Rr,_t=rigid(s.rest[s.headv],PA[s.headv]); from mathutils import Matrix; o.rotation_euler=Matrix(Rr.tolist()).to_euler()
             for P in (PA,PB):
-                X=P*s.sc; c=X[V_].mean(0); hd=X[s.headv].mean(0); d=hd-c; d/=np.linalg.norm(d)+1e-9; L_.append(c+d*r*((.72 if s.name in('wolf','fox') else .5) if s.name!='bison' else -.1))
+                X=P*s.sc; c=X[V_].mean(0); hd=X[s.headv].mean(0); d=hd-c; d/=np.linalg.norm(d)+1e-9; L_.append(c+d*r*((.72 if s.name in('wolf','fox') else .70 if s.name in('deer','horse','elk') else .5) if s.name!='bison' else -.22))
             m_=(L_[0]+L_[1])/2; v_=(L_[1]-L_[0])*2; o.animation_data_clear()
             for q_ in(-1,1): o.location=m_+q_*v_; o.keyframe_insert('location',frame=SC.frame_current_final_+q_ if hasattr(SC,'frame_current_final_') else s.frame+q_)
         s.PA,s.PB=PA,PB
@@ -424,13 +462,19 @@ def rigid_part(a,V,F,m,anchor,tip=None):
         me.update_tag()
     a.extra.append(fn); fn(a,a.rest,a.rest); return o
 class LongHair:
-    """mane / tail strands with travelling-wave secondary motion"""
-    def __init__(s,a,idx,n,length,col,back=(0,1.,.15),drop=.7,wave=.22,seed=0,rad=.0011,seg=9,spread=.02,taper=None):
-        rng=np.random.default_rng(seed); s.a=a; s.idx=np.array(idx); s.n=n; s.seg=seg; k=rng.integers(0,len(idx)-1,n); u=rng.random(n); s.k=k; s.u=u[:,None]; s.off=rng.normal(0,spread,(n,3))*[1,.6,.4]; s.len=length*rng.uniform(.55,1.15,n); s.ph=rng.random(n)*.9+u*0+k*.35; s.back=np.array(back)+rng.normal(0,.12,(n,3)); s.drop=drop*rng.uniform(.8,1.2,n); s.wave=wave; s.side=rng.normal(0,.12,n); s.t=0
-        cu=bpy.data.hair_curves.new('mane'); cu.add_curves([seg]*n); t=np.linspace(0,1,seg); cu.points.foreach_set('radius',(np.outer(rng.uniform(.7,1.2,n),np.interp(t,[0,.5,1],[1,.85,.15]))*rad).astype('f4').ravel()); c=np.array(col)*rng.lognormal(0,.25,(n,1)); attr(cu,'col','FLOAT_COLOR','CURVE',np.c_[c,np.ones(n)]); cu.materials.append(hair_mat()); s.cu=cu; o=link(bpy.data.objects.new('mane',cu),a.coll); shutter(o); s.clump=(rng.integers(0,max(n//30,1),n)); s.cph=rng.normal(0,.6,n//30+1); a.extra.append(s.pose)
+    """mane / tail: strands gathered into locks, trailing in the airflow with a travelling wave"""
+    def __init__(s,a,idx,n,length,col,back=(0,1.,.15),drop=.7,wave=.22,seed=0,rad=.0009,seg=14,spread=.02,locks=60,fall=0.,taper=(1.,1.),hug=0.):
+        rng=np.random.default_rng(seed); s.a=a; s.idx=np.array(idx); s.seg=seg; m=len(idx)-1; g=rng.integers(0,locks,n); s.g=g
+        uL=np.sort(rng.random(locks))*m; s.lk=np.minimum(uL.astype(int),m-1); s.lu=(uL-s.lk)[:,None]; uu=np.clip(uL[g]+rng.normal(0,.5*m/locks+.02,n),0,m-1e-4); s.k=uu.astype(int); s.u=(uu-s.k)[:,None]; s.off=rng.normal(0,spread,(n,3))*[1,.7,.4]
+        tp=np.interp(uL/m,[0,.12,.8,1],[taper[0],1,1,taper[1]]); s.L=length*rng.uniform(.65,1.15,locks)*tp; s.len=s.L[g]*rng.uniform(.55,1.08,n); s.back=np.array(back)+rng.normal(0,1,(locks,3))*[.10,.06,.13]; s.fall=fall*rng.uniform(.5,1.4,locks); s.drop=drop*rng.uniform(.6,1.4,locks); s.wave=wave*rng.uniform(.6,1.5,locks); s.ph=uL/m*2.6+rng.normal(0,.7,locks); s.hug=hug
+        q=np.linspace(0,1,seg); s.q=q; s.cv=rng.uniform(.45,.92,n)[:,None]; fz=np.cumsum(rng.normal(0,1,(n,seg,3)),1)*np.sqrt(1/seg); s.fz=fz*(length*.045)*q[None,:,None]; s.stray=(rng.random(n)<.10)
+        cu=bpy.data.hair_curves.new('mane'); cu.add_curves([seg]*n); cu.points.foreach_set('radius',(np.outer(rng.uniform(.7,1.2,n),np.interp(q,[0,.5,1],[1,.85,.12]))*rad).astype('f4').ravel()); c=np.array(col)*rng.lognormal(0,.22,(n,1))*rng.lognormal(0,.18,locks)[g][:,None]; attr(cu,'col','FLOAT_COLOR','CURVE',np.c_[c,np.ones(n)]); cu.materials.append(hair_mat(.5,.32)); s.cu=cu; o=link(bpy.data.objects.new('mane',cu),a.coll); shutter(o); a.extra.append(s.pose)
     def at(s,P,t):
-        X=P*s.a.sc; r=X[s.idx][s.k]*(1-s.u)+X[s.idx][s.k+1]*s.u+s.off; q=np.linspace(0,1,s.seg)[None]; L=s.len[:,None]; w=t*.55+s.ph[:,None]*.5+s.cph[s.clump][:,None]-q*3.2
-        y=r[:,1:2]+L*q*s.back[:,1:2]*.85; z=r[:,2:3]+L*(q*s.back[:,2:3]-s.drop[:,None]*q**2*.8+s.wave*np.sin(w)*q**1.2*.55); x=r[:,0:1]+L*(q*s.back[:,0:1]*.3+s.side[:,None]*q+s.wave*.5*np.sin(w*.8+1.3)*q**1.3); return np.stack([np.broadcast_to(x,z.shape),np.broadcast_to(y,z.shape),z],-1)
+        X=P*s.a.sc; b=np.arange(0,4); Rw,_=rigid(s.a.rest[:494][::7],P[:494][::7]); yw=Rw@np.array([0,1.,0]); yw[2]*=.5; yw/=np.linalg.norm(yw); xw=np.cross(yw,[0,0,1.]); xw/=np.linalg.norm(xw); R=X[s.idx]; rl=R[s.lk]*(1-s.lu)+R[s.lk+1]*s.lu; r=R[s.k]*(1-s.u)+R[s.k+1]*s.u+s.off; q=s.q[None]; w=t*.50+s.ph[:,None]-q*3.6; w2=t*.83+s.ph[:,None]*1.7-q*5.; W=s.wave[:,None]
+        # unit-length lock shape, integrated from its direction so strands never stretch
+        dx=s.back[:,0:1]+s.fall[:,None]*(1-.35*q)+W*.8*np.sin(w*.8+1.3)*q**.7; dy=s.back[:,1:2]*np.ones_like(q)+W*.2*np.sin(w2)*q; dz=s.back[:,2:3]-s.drop[:,None]*q**.8*1.5+W*1.25*np.sin(w)*q**.7+W*.35*np.sin(w2)*q
+        d=dx[...,None]*xw+dy[...,None]*yw+dz[...,None]*np.array([0,0,1.]); d/=np.linalg.norm(d,axis=-1,keepdims=True); shp=np.concatenate([np.zeros((len(d),1,3)),np.cumsum(d[:,:-1],1)],1)/(s.seg-1)
+        own=r[:,None]+shp[s.g]*s.len[:,None,None]+s.fz*(1+1.2*s.stray)[:,None,None]; tip=rl[s.g][:,None]+shp[s.g]*s.len[:,None,None]+s.fz*.35; c=(s.cv*np.where(s.stray,.25,1)[:,None]*s.q[None]**.8)[...,None]; return own*(1-c)+tip*c
     def pose(s,a,PA,PB):
         t=a.time; attr(s.cu,'pA','FLOAT_VECTOR','POINT',s.at(PA,t-.25)); B=s.at(PB,t+.25).astype('f4'); attr(s.cu,'pB','FLOAT_VECTOR','POINT',B); s.cu.position_data.foreach_set('vector',B.ravel()); s.cu.update_tag()
 class Bird:
@@ -446,11 +490,13 @@ class Bird:
 
 def dress(a,name,variant=None):
     if name=='bison':
-        V,F,UV=[],[],[]; t=np.linspace(0,1,9); hm,tt,bs,out=mat('horn'); bs.inputs['Base Color'].default_value=(.018,.015,.013,1); bs.inputs['Roughness'].default_value=.35
+        V,F,UV=[],[],[]; t=np.linspace(0,1,17); hm,tt,bs,out=mat('horn'); bs.inputs['Base Color'].default_value=(.018,.015,.013,1); bs.inputs['Roughness'].default_value=.35
         for sg in(1,-1):
-            P=np.stack([sg*(.255+.135*np.sin(t*2.0)-.02*t),-.93-.02*t,1.24+.30*t**1.6+.0*t],1); tube(P,.036*(1-t)**.75+.003,10,V,F,UV)
+            P=np.stack([sg*(.150+.265*np.sin(t*1.75)-.075*t**2.5),-.90+.03*t,1.285-.035*np.sin(t*3.1)*(1-t)+.27*t**2.0],1); tube(P,.050*(1-t)**.62*(1-.12*np.sin(t*40)*(t<.4)*.3)+.002,14,V,F,UV)
         anc=np.where((a.rest[:,1]<-60)&(a.rest[:,2]>85))[0]; rigid_part(a,np.array(V),np.array(F),hm,anc)
     if name=='horse':
         P={'bay':(.010,.007,.006),'black':(.009,.007,.007),'buckskin':(.014,.010,.008),'chestnut':(.22,.09,.035),'grey':(.30,.29,.28),'palomino':(.68,.58,.44)}[variant or 'bay']
-        a.mane=LongHair(a,[42,10,44,17],7500,.50,P,back=(0,1.,.42),drop=.50,wave=.26,rad=.0011,spread=.018); a.tail=LongHair(a,[33,458,464,293,467,341],5200,.62,P,back=(0,.95,-.05),drop=.55,wave=.18,seed=3,rad=.0013,spread=.018)
+        b_={'bay':.0,'black':.25,'buckskin':.12,'grey':.05}.get(variant or 'bay',.1)
+        a.mane=LongHair(a,[42,10,44,17],9000,.44,P,back=(0,.92,.30),drop=.85,wave=.30,rad=.0008,spread=.012,locks=74,fall=-.50,taper=(.45,.7)); a.fore=LongHair(a,[17,18],900,.24,P,back=(0,.75,.35),drop=.8,wave=.25,seed=5,rad=.0008,spread=.012,locks=9,fall=-.2)
+        a.tail=LongHair(a,[33,34,458],8000,.80,P,back=(0,1.05,.16),drop=.62,wave=.30,seed=3,rad=.0009,spread=.022,locks=44,fall=0.)
 def bench(): pass

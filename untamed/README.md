@@ -10,6 +10,7 @@ Watch: [`untamed.mp4`](untamed.mp4) (1920x1080, 24 fps, 2.39:1 letterbox, stereo
 | Stage | Scripts | What happens |
 |---|---|---|
 | Animals | `parse.py`, `animals.py` | Low-poly public meshes are re-posed, given IK walk cycles and neck bends, and subdivided |
+| Eagle | `feather.py` | Flight feathers, coverts, fanned tail and contour plumage modelled one by one over a deforming flight cage |
 | Landscape plates | `dem.py`, `sat.py`, `plate.py`, `haze.py` | Real Teton elevation data, satellite ground colour, 1.3 million instanced conifers, physical haze |
 | Shots | `wild.py`, `shots.py`, `render_all.sh` | Blender Cycles path tracing: hair-strand fur, grass, snow, water, motion blur, depth of field |
 | Opening | `fg.py`, `dawn.py` | Parallax push-in with ray-marched valley mist |

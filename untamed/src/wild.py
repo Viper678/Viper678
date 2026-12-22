@@ -142,6 +142,28 @@ def skin_mat(wet=0):
     m,t,bs,out=mat('skin'); a=t.add('ShaderNodeAttribute',{'attribute_name':'col'}); b=t.add('ShaderNodeAttribute',{'attribute_name':'bare'}); 
     g=t.N.new('ShaderNodeTexCoord'); n=t.noise(60,6,g.outputs['Generated']); col=t.mix(t.vmath('SCALE',a.outputs[0],scale=.55),t.mix((.012,.010,.009),(.03,.024,.02),n),b.outputs['Fac']); t.set(bs,'Base Color',col); t.set(bs,'Roughness',t.math('SUBTRACT',.75,t.math('MULTIPLY',b.outputs['Fac'],.38)))
     bp=t.add('ShaderNodeBump',Strength=.35,Distance=.004,Height=n); t.L.new(bp.outputs[0],bs.inputs['Normal']); return m
+def coat_mat(grey=0.):
+    """short glossy coat: sheen, streaky micro-relief along the lie of the hair"""
+    m,t,bs,out=mat('coat'); a=t.add('ShaderNodeAttribute',{'attribute_name':'col'}); b=t.add('ShaderNodeAttribute',{'attribute_name':'bare'}).outputs['Fac']; r=t.add('ShaderNodeAttribute',{'attribute_name':'rest'}).outputs['Vector']
+    st=t.noise(1.,4,t.vmath('MULTIPLY',r,(420.,55.,300.)),dist=.6); md=t.noise(9.,5,r); vn=t.noise(26.,3,r,dist=1.6); sp_=t.ramp(t.noise(13.,2,r,dist=.8),.42,.62)
+    c=t.mix(t.vmath('SCALE',a.outputs[0],scale=.46),t.vmath('SCALE',a.outputs[0],scale=.98),md); c=t.mix(t.vmath('SCALE',c,scale=.78),t.vmath('SCALE',c,scale=1.2),st)
+    if grey: c=t.mix(t.vmath('SCALE',c,scale=.38),c,sp_)
+    t.set(bs,'Base Color',t.mix(c,(.014,.012,.011),b)); t.set(bs,'Roughness',t.math('ADD',.45,t.math('MULTIPLY',st,.24))); bs.inputs['Specular IOR Level'].default_value=.55; bs.inputs['Coat Weight'].default_value=.09; bs.inputs['Coat Roughness'].default_value=.36; bs.inputs['Sheen Weight'].default_value=.04; bs.inputs['Sheen Roughness'].default_value=.45
+    h=t.math('ADD',t.math('MULTIPLY',st,.0009),t.math('ADD',t.math('MULTIPLY',md,.010),t.math('MULTIPLY',vn,.0022))); bp=t.add('ShaderNodeBump',Strength=.75,Distance=1.,Height=h); t.L.new(bp.outputs[0],bs.inputs['Normal']); return m
+def muscles(V,N):
+    """surface anatomy of a standing horse, metres; y: head(-) to tail(+)"""
+    y,z=V[:,1],V[:,2]; d=np.zeros(len(V)); lat=np.clip(np.abs(N[:,0])*1.5-.15,0,1)
+    def line(a,b,h,w):
+        a,b=np.array(a),np.array(b); u=np.clip(((y-a[0])*(b-a)[0]+(z-a[1])*(b-a)[1])/((b-a)@(b-a)),0,1); q=np.hypot(y-a[0]-u*(b-a)[0],z-a[1]-u*(b-a)[1]); return h*np.exp(-(q/w)**2)
+    def blob(c,r,h): return h*np.exp(-((y-c[0])/r[0])**2-((z-c[1])/r[1])**2)
+    d+=line((-.22,1.42),(-.44,1.14),.010,.028)+line((-.34,1.50),(-.56,1.17),-.016,.030)+line((-.13,1.36),(-.18,1.02),-.018,.034)+blob((-.28,1.13),(.075,.10),.020)+line((-.33,1.22),(-.36,1.0),-.010,.022)
+    d+=line((-.54,1.22),(-.80,1.46),-.013,.022)+line((-.40,1.54),(-.74,1.62),-.008,.030)+blob((-.60,1.46),(.11,.07),.010)+blob((-.47,1.12),(.05,.09),.014)
+    rb=sm(y,-.06,.02)*(1-sm(y,.34,.44))*sm(z,.92,1.0)*(1-sm(z,1.24,1.36)); d+=.0036*np.sin((y+.10*(z-1.1))*2*np.pi/.062)*rb
+    d+=blob((.49,1.30),(.060,.095),-.014)+blob((.565,1.42),(.040,.040),.018)+line((.46,1.12),(.57,.98),-.012,.028)+blob((.74,1.30),(.11,.10),.012)
+    d+=line((.95,1.34),(.94,.98),-.016,.022)+line((.80,1.24),(.85,.92),-.011,.028)+line((.64,1.24),(.68,1.02),-.008,.030)+blob((1.0,1.14),(.045,.12),.010)+blob((.84,.82),(.055,.07),.014)+line((.93,.84),(1.02,.68),-.012,.014)
+    d+=blob((-.35,.86),(.035,.085),.012)+line((-.295,.96),(-.29,.70),-.008,.012)+blob((-.29,.53),(.05,.035),.006)
+    d+=blob((-.86,1.45),(.060,.055),.010)+line((-.79,1.52),(-.80,1.40),-.010,.014)+line((-.93,1.47),(-1.07,1.42),.007,.011)+line((-.95,1.42),(-1.08,1.37),-.006,.014)+blob((-1.165,1.385),(.016,.018),-.014)
+    return d*lat
 def antler_mat():
     m,t,bs,out=mat('antler'); g=t.N.new('ShaderNodeNewGeometry'); tc=t.N.new('ShaderNodeTexCoord'); a=t.add('ShaderNodeAttribute',{'attribute_name':'tipw'}); n=t.noise(35,8,tc.outputs['Object'],rough=.65); c=t.mix((.09,.052,.028),(.24,.16,.095),n); t.set(bs,'Base Color',t.mix(c,(.62,.52,.40),a.outputs['Fac'])); bs.inputs['Roughness'].default_value=.5; bp=t.add('ShaderNodeBump',Strength=.7,Distance=.008,Height=n); t.L.new(bp.outputs[0],bs.inputs['Normal']); return m
 def eye_mat(iris=(.03,.015,.008),sg=1):
@@ -159,7 +181,7 @@ EYECOL=dict(wolf=(.42,.22,.04),fox=(.35,.17,.03),mountainlion=(.32,.26,.10),bear
 EYEK=dict(wolf=.74,fox=.75,mountainlion=.9,bearBrown=.62,elk=1.,deer=1.05,horse=1.15,moose=.9)
 class Animal:
     """furred animal; call .pose(PA,PB) with cage verts at shutter open/close (in native units, already posed)"""
-    def __init__(s,name,variant=None,strands=120000,rad=1.,sub=2,coll_=None,seed=0,seg=5,length=1.,rest=None):
+    def __init__(s,name,variant=None,strands=120000,rad=1.,sub=2,coll_=None,seed=0,seg=5,length=1.,rest=None,glossy=False):
         s.name=name; d=load(name); s.A=d['verts']; s.T=d['loops'].reshape(-1,3); n=s.A.shape[1]
         if name=='bison': s.rest=s.A[0].copy(); s.rig=None
         else:
@@ -177,12 +199,16 @@ class Animal:
         else: s.eyes=[(np.array([478,479,480,481,486]),1)]; q_=[]; mir=R[[478,479,480,481,486]]*[-1,1,1]; s.eyes.append((np.array([int(np.argmin(np.linalg.norm(R-m_,axis=1))) for m_ in mir]),-1))
         s.bare=bare; s.frame=0; s.headv=np.where(R[:494,1]<R[:494,1].min()+.16*np.ptp(R[:494,1]))[0]
         s.M,s.Q,par=subdiv(s.T.tolist(),n,sub); V=s.M@R; s.V=V
-        ct=coat(name,variant,R,None,None); ct['dens']=ct['dens']*(1-bare); s.ct=ct
+        ct=coat(name,variant,R,None,None); ct['dens']=ct['dens']*(1-bare); s.ct=ct; s.disp=None
+        if glossy:
+            s.disp=muscles(V,s.normals(V)); dk=.012 if variant=='bay' else .010; k_=1-sm(R[:,2],.42,.72); k_=np.maximum(k_,np.maximum(sm(R[:,1],1.05,1.10),sm(R[:,1],1.0,1.05)*(np.abs(R[:,0])<.07))*(R[:,2]>.7)); k_=np.maximum(k_,.75*(1-sm(R[:,1],-1.20,-1.08)))
+            if variant!='grey': ct['col']=ct['col']*(1-k_[:,None])+np.array([dk,dk*.8,dk*.7])*k_[:,None]
+            else: ct['col']=ct['col']*(1-.75*k_[:,None])
         # finer variation
         vc=s.M@ct['col']; s.dens=np.asarray(s.M@ct['dens']); Lv=s.M@ct['L']; layv=s.M@ct['lay']; Dv=s.M@ct['dir']; hv=s.M@ct['head']
         rng=np.random.default_rng(seed); 
         s.coll=coll_ or SC.collection
-        me=mesh(name,V,s.Q,skin_mat()); s.ob=link(bpy.data.objects.new(name,me),s.coll); attr(me,'col','FLOAT_COLOR','POINT',np.c_[vc,np.ones(len(vc))]); attr(me,'bare','FLOAT','POINT',1-np.clip(s.dens,0,1)); 
+        me=mesh(name,V,s.Q,coat_mat(variant=='grey') if glossy else skin_mat()); s.ob=link(bpy.data.objects.new(name,me),s.coll); attr(me,'col','FLOAT_COLOR','POINT',np.c_[vc,np.ones(len(vc))]); attr(me,'bare','FLOAT','POINT',1-np.clip(s.dens,0,1)); attr(me,'rest','FLOAT_VECTOR','POINT',V); 
         if n>494 and name!='bison':
             me.materials.append(antler_mat()); ex=np.asarray(s.M[:,494:].sum(1)).ravel(); mi=(ex[s.Q].mean(1)>.6).astype('i4'); me.polygons.foreach_set('material_index',mi); hz=V[:,2]; b=hz[ex>.9]; from_head=np.linalg.norm(V-V[ex>.9][np.argmin(hz[ex>.9])],axis=1); attr(me,'tipw','FLOAT','POINT',sm(from_head,.55*from_head[ex>.9].max(),1.0*from_head[ex>.9].max())*(ex>.5))
         attr(me,'pA','FLOAT_VECTOR','POINT',V); attr(me,'pB','FLOAT_VECTOR','POINT',V); shutter(s.ob)
@@ -231,7 +257,7 @@ class Animal:
         return root[:,None]+s.loc[:,:,0:1]*T1[:,None]+s.loc[:,:,1:2]*T2[:,None]+s.loc[:,:,2:3]*nn[:,None]
     def pose(s,PA,PB):
         for nm,P in (('pA',PA),('pB',PB)):
-            V=s.M@(ears(P,s.name)*s.sc); attr(s.ob.data,nm,'FLOAT_VECTOR','POINT',V); H=s.strands_at(V).astype('f4'); attr(s.cu,nm,'FLOAT_VECTOR','POINT',H)
+            V=s.M@(ears(P,s.name)*s.sc); V=V if s.disp is None else V+s.normals(V)*s.disp[:,None]; attr(s.ob.data,nm,'FLOAT_VECTOR','POINT',V); H=s.strands_at(V).astype('f4'); attr(s.cu,nm,'FLOAT_VECTOR','POINT',H)
             if nm=='pB': s.ob.data.vertices.foreach_set('co',V.astype('f4').ravel()); s.cu.position_data.foreach_set('vector',H.ravel())
         for o,V_,r in s.eo:
             o.scale=(r,)*3; L_=[]
@@ -369,11 +395,20 @@ def render(path): SC.render.filepath=path; bpy.ops.render.render(write_still=Tru
 
 class Bits:
     """ballistic debris (droplets / snow / dirt) as tiny tetra blobs with shutter motion"""
-    def __init__(s,emit,m,size,seed=0,g=9.8,drag=0.6,name='bits'):
+    def __init__(s,emit,m,size,seed=0,g=9.8,drag=0.6,name='bits',rnd=False):
         """emit: dict t0(frame), p(n,3), v(n,3) , life(frames); slow = time scale (s per frame)"""
         s.e=emit; n=len(emit['t0']); rng=np.random.default_rng(seed); T=np.array([(1,1,1),(-1,-1,1),(-1,1,-1),(1,-1,-1),(0,0,1.6),(0,0,-1.6)],float)*.6; T=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)],float); F=np.array([(0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5)])
-        s.sz=size*rng.lognormal(0,.55,n); s.T=T; s.jit=rng.uniform(.6,1.4,(n,6,1)); s.g=g; s.drag=drag; s.n=n
-        s.me=mesh(name,np.zeros((n*6,3))+np.tile(T,(n,1))*.001,(F[None]+np.arange(n)[:,None,None]*6).reshape(-1,3),m); s.o=link(bpy.data.objects.new(name,s.me)); shutter(s.o)
+        if rnd:
+            Tl=[tuple(x) for x in T]; F2=[]
+            def md(a,b):
+                q=np.array(Tl[a])+np.array(Tl[b]); q=tuple(np.round(q/np.linalg.norm(q),6))
+                if q not in Tl: Tl.append(q)
+                return Tl.index(q)
+            for a,b,c in F: x,y,z=md(a,b),md(b,c),md(c,a); F2+=[(a,x,z),(x,b,y),(z,y,c),(x,y,z)]
+            T=np.array(Tl); F=np.array(F2)
+        nv=len(T)
+        s.sz=size*rng.lognormal(0,.55,n); s.T=T; s.jit=rng.uniform(.6,1.4,(n,nv,1)) if not rnd else rng.uniform(.93,1.07,(n,nv,1)); s.g=g; s.drag=drag; s.n=n
+        s.me=mesh(name,np.zeros((n*nv,3))+np.tile(T,(n,1))*.001,(F[None]+np.arange(n)[:,None,None]*nv).reshape(-1,3),m); s.o=link(bpy.data.objects.new(name,s.me)); shutter(s.o)
     def pos(s,t):
         e=s.e; a=(t-e['t0']); al=(a>0)&(a<e['life']); tt=np.clip(a,0,None)*e['dt']; k=s.drag; d=(1-np.exp(-k*tt))/k; P=e['p']+e['v']*d[:,None]; P[:,2]-=s.g*(tt-d)/k; return P,al&(P[:,2]>e.get('floor',-9))
     def pose(s,f):
@@ -417,5 +452,5 @@ def dress(a,name,variant=None):
         anc=np.where((a.rest[:,1]<-60)&(a.rest[:,2]>85))[0]; rigid_part(a,np.array(V),np.array(F),hm,anc)
     if name=='horse':
         P={'bay':(.010,.007,.006),'black':(.009,.007,.007),'buckskin':(.014,.010,.008),'chestnut':(.22,.09,.035),'grey':(.30,.29,.28),'palomino':(.68,.58,.44)}[variant or 'bay']
-        a.mane=LongHair(a,[42,10,44,17],5200,.36,P,back=(0,1.,.35),drop=.55,wave=.20,rad=.0012,spread=.016); a.tail=LongHair(a,[33,458,464,293,467,341],5200,.62,P,back=(0,.95,-.05),drop=.55,wave=.18,seed=3,rad=.0013,spread=.018)
+        a.mane=LongHair(a,[42,10,44,17],7500,.50,P,back=(0,1.,.42),drop=.50,wave=.26,rad=.0011,spread=.018); a.tail=LongHair(a,[33,458,464,293,467,341],5200,.62,P,back=(0,.95,-.05),drop=.55,wave=.18,seed=3,rad=.0013,spread=.018)
 def bench(): pass

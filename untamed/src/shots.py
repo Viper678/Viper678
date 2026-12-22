@@ -85,8 +85,8 @@ def wolf():
     g=ground(-22,60,-4,70,900,hf,snow_mat()); rng=np.random.default_rng(12); nm=needle_mat((.012,.026,.014),(.03,.05,.024),snow=.95); bm=bark_mat('pine',(.55,.5,.47)); cs=[conifer(f'w{i}',9+4*i,20+i,1,nm,bm,dens=.9,crown=.05,width=.2) for i in range(4)]
     pts=[(x,y) for x,y in zip(rng.uniform(-14,46,90),rng.uniform(12.5,55,90)) if not(abs(x-8-y*.25)<3.2 and y<45)]; treeline(cs,pts,rng,(.6,1.1),hf); 
     a=Animal('wolf','grey',strands=170000,rad=.95); A=gbase(a.A); T=30.; sp=gait(A,'wolf')*a.sc/T; P=runner(a,A,sp,T,-1.,7.6,.05,hf,-.05); dt=.45/24
-    sm_,t,bs,out=mat('sn'); bs.inputs['Base Color'].default_value=(.9,.93,.97,1); e=kicks(P,T,-10,100,260,.9,dt*1.0,3,up=(.3,2.4)); b=Bits(e,sm_,.0085,3,drag=1.2)
-    fl=rng.uniform([-6,1.5,0],[26,22,5],(2600,3)); fe=dict(t0=np.full(2600,-200.),p=fl+[0,0,1.2],v=np.stack([rng.normal(-.25,.15,2600),rng.normal(0,.1,2600),rng.uniform(-.05,.05,2600)],1),life=np.full(2600,999.),dt=dt); fk=Bits(fe,sm_,.0045,5,g=.25,drag=.8)
+    sm_,t,bs,out=mat('sn'); bs.inputs['Base Color'].default_value=(.9,.93,.97,1); e=kicks(P,T,-10,100,260,.9,dt*1.0,3,up=(.3,2.4)); b=Bits(e,sm_,.0075,3,drag=1.2,rnd=True)
+    fl=rng.uniform([-6,1.5,0],[26,22,5],(2600,3)); fe=dict(t0=np.full(2600,-200.),p=fl+[0,0,1.2],v=np.stack([rng.normal(-.25,.15,2600),rng.normal(0,.1,2600),rng.uniform(-.05,.05,2600)],1),life=np.full(2600,999.),dt=dt); fk=Bits(fe,sm_,.0040,5,g=.25,drag=.8,rnd=True)
     cam=camera((0,0,1),(0,8,1),75,2.2,8)
     def up(f):
         a.frame=a.time=f; a.pose(P(f-.25)[0],P(f+.25)[0]); b.pose(f); fk.pose(f)
@@ -150,7 +150,7 @@ def rock_mat(wet=1):
 def bear():
     """grizzly wading a mountain river, backlit"""
     bank=lambda x,y: np.clip((y-15.5-1.2*fbm(x,y*0,4,3,.35))*.35,-.5,1.6)+.12*fbm(x,y,5,4,.8)*(y>14); hf=lambda x,y: np.where(y>12,bank(x,y),-.55+.10*fbm(x,y,6,4,.9))
-    sky(80,13,.11,dust=2.,tint=(1.05,.98,.9)); sun(80,16,7.,(1,.74,.48),.8); plate_card(P_+'moran_h.exr',900,36,0,.85,(0,0,1.5),pitch=6.2,zoff=-10)
+    sky(80,13,.11,dust=2.,tint=(1.05,.98,.9)); sun(80,16,7.,(1,.74,.48),.8); plate_card(P_+'moran_h.exr',900,36,5.5,.85,(0,0,1.5),pitch=6.2,zoff=-10)
     ground(-50,50,-3,110,500,hf,dirt_mat((.05,.042,.03),(.13,.105,.075),2.2)); rng=np.random.default_rng(31); rm=rock_mat(); av=lambda x,y: (abs(x)<4.2 and 5.5<y<9.4) or (abs(x)<2.2 and y<6)
     rocks(75,((-12,12),(3.2,17)),rng,lambda x,y:np.maximum(hf(x,y),-.12),rm,.12,.75,av); rocks(120,((-30,30),(14.5,20)),rng,hf,rm,.15,.9)
     nm=needle_mat(); bm=bark_mat('pine',(.6,.55,.5)); cs=[conifer(f'c{i}',12+4*i,40+i,0,nm,bm,dens=.8) for i in range(3)]; pts=[(x,y) for x,y in zip(rng.uniform(-55,55,120),rng.uniform(22,95,120)) if not abs(x-4-y*.05)<5+y*.05]; treeline(cs,pts,rng,(.6,1.1),hf)
@@ -160,23 +160,23 @@ def bear():
     legs=lambda t:[np.array([-1.9+adv*t/T+o_,7.4+q_]) for o_ in(.62,-.62) for q_ in(.17,-.17)]
     XY=np.array([(v.co.x,v.co.y) for v in wx.data.vertices]); fo=attr(wx.data,'foam','FLOAT','POINT',np.zeros(len(XY)))
     def P(t): p=walk(a.rest,a.rig,(t/T)%1,.50,.10,neck=-.10+.05*math.sin(t*.06),yaw=-.30-.12*math.sin(t*.045)); p=rotz(p,math.radians(90-10)); return p+np.array([-1.9+adv*t/T,7.4-.17*(-1.9+adv*t/T),-.40])/a.sc
-    wet,t_,bs,_o=mat('drop'); bs.inputs['Base Color'].default_value=(.75,.8,.82,1); bs.inputs['Roughness'].default_value=.05; bs.inputs['Alpha'].default_value=1
+    wet,t_,bs,_o=mat('drop'); bs.inputs['Base Color'].default_value=(.86,.91,.94,1); bs.inputs['Roughness'].default_value=.08; bs.inputs['IOR'].default_value=1.33; bs.inputs['Transmission Weight'].default_value=.75; bs.inputs['Alpha'].default_value=1
     def Q(t): return None,(-1.9+adv*t/T+(.62 if int(t*4/T)%2 else -.62),7.4,0.02)
-    e=kicks(Q,T,-20,100,210,.55,.62/24,9,up=(.5,2.3),floor=-.02,per=4.); B=Bits(e,wet,.0075,2,drag=.3)
+    e=kicks(Q,T,-20,100,520,.60,.62/24,9,up=(.4,2.4),floor=-.02,per=4.); B=Bits(e,wet,.0040,2,drag=.3,rnd=True)
     cam=camera((0,0,1),(0,8,1),66,2.4,7)
     def up(f):
         a.frame=a.time=f; a.pose(P(f-.25),P(f+.25)); B.pose(f); Tn.outputs[0].default_value=f/24*.75; ff=np.zeros(len(XY))
-        for l in legs(f): d_=XY-l; ff+=.42*np.exp(-(d_[:,0]**2+d_[:,1]**2)/.10)+.26*np.exp(-((d_[:,0]-.0+.55)**2/.5+d_[:,1]**2/.06))*1
+        for l in legs(f): d_=XY-l; ff+=.30*np.exp(-(d_[:,0]**2+d_[:,1]**2)/.15)+.24*np.exp(-((d_[:,0]-.0+.55)**2/.5+d_[:,1]**2/.06))*1
         ff+=.16*np.clip(fbm(XY[:,0]*.9-f*.02,XY[:,1]*1.6,3,4,.9),0,1); attr(wx.data,'foam','FLOAT','POINT',ff); wx.data.update_tag()
         keycam(cam,lambda t:(np.array([-.5+.006*t,.0,.48])+hand(t,.02,3),np.array([-.85+.016*t,7.4,.60])+hand(t,.012,6),6.9),f)
     return up,76,dict(mist=(2,120))
 @shot
 def horses():
     """wild horses at a gallop, backlit"""
-    hf=lambda x,y: .10*fbm(x,y,28,3,.25); sky(34,9,.12,dust=2.6,tint=(1.15,.96,.8)); sun(62,12,8.,(1,.64,.36),1.); plate_card(P_+'gold_h.exr',900,38,0,.62,(0,0,1.2),pitch=6.6,zoff=-14)
+    hf=lambda x,y: .10*fbm(x,y,28,3,.25); sky(100,12,.13,dust=1.8); sun(104,13,7.,(1,.70,.43),.8); plate_card(P_+'moran_h.exr',900,36,5.5,.85,(0,0,1.2),pitch=6.2,zoff=-16,flip=True)
     cols=((.05,.04,.017),(.28,.19,.075),(.58,.41,.19)); grassfield((-60,60,-2,130),(-10,10,0,17),cols,h=.42,dens=(30,2.6),hf=hf,seed=5,wind=.13,seedheads=.4)
-    T=23.; V=[]; specs=[('bay',130000,0.),('black',80000,.37),('buckskin',80000,.68),('grey',70000,.18)]
-    for i,(v,n,ph) in enumerate(specs): c=coll(f'h{i}'); a=Animal('horse',v,strands=n,coll_=c,seed=i,seg=4); dress(a,'horse',v); a.A2=gbase(a.A); V.append((a,c,ph))
+    T=23.; V=[]; specs=[('bay',26000,0.),('black',16000,.37),('buckskin',16000,.68),('grey',14000,.18)]
+    for i,(v,n,ph) in enumerate(specs): c=coll(f'h{i}'); a=Animal('horse',v,strands=n,coll_=c,seed=i,seg=4,rad=.22,sub=3,glossy=True); dress(a,'horse',v); a.A2=gbase(a.A); V.append((a,c,ph))
     sp=gait(V[0][0].A2,'horse')*V[0][0].sc/T; lay=[(0,.2,8.6,1.),(1,-2.4,10.6,1.),(2,1.6,11.6,.98),(3,-3.6,13.4,.97),(1,-.6,15.,.95),(0,-6.2,12.,.97),(2,-6.5,16.5,.95),(0,2.6,18.,.95)]; I=[(inst(V[k][1]),x,y,s_) for k,x,y,s_ in lay]
     drift=[.0,.012,-.010,.008,.0,.01,0,0]
     def W(j,x,y,t): X=x+sp*(t-40)+drift[j]*(t-40); return np.array([X,y-.03*X,float(hf(X,y-.03*X))])
@@ -190,13 +190,13 @@ def horses():
 @shot
 def deer():
     """doe leaping through sunlit forest meadow"""
-    hf=lambda x,y: .12*fbm(x,y,38,3,.3); sky(-48,17,.09,dust=1.8); sun(-48,20,6.5,(1,.78,.52),.7); plate_card(P_+'dawn_h.exr',900,34,0,.9,(0,0,1.5),pitch=5.4,zoff=-14)
+    hf=lambda x,y: .12*fbm(x,y,38,3,.3); sky(72,17,.10,dust=1.6); sun(74,19,7.5,(1,.76,.50),.7); plate_card(P_+'dawn_h.exr',900,34,2,.9,(0,0,1.5),pitch=5.8,zoff=-14,flip=True)
     cols=((.035,.05,.014),(.13,.16,.045),(.40,.36,.14)); grassfield((-45,45,-2,90),(-7,7,1,15),cols,h=.27,dens=(44,4.5),hf=hf,seed=7,wind=.12,seedheads=.25,wd=.005)
     rng=np.random.default_rng(9); nm=needle_mat(); bm=bark_mat('pine',(.7,.62,.55)); cs=[conifer(f'd{i}',14+4*i,60+i,0,nm,bm,dens=.8,crown=.16) for i in range(3)]; treeline(cs,[(x,y) for x,y in zip(rng.uniform(-40,40,95),rng.uniform(19,80,95)) if abs(x-1-y*.1)>2.5],rng,(.6,1.15),hf)
     a=Animal('deer',None,strands=150000,rad=.9); A=gbase(a.A); T=34.; sp=gait(A,'deer')*a.sc/T; P=runner(a,A,sp,T,-2.9,8.6,-.06,hf,.02,.1); c=coll('d2'); b=Animal('deer',None,strands=60000,coll_=c,seed=4); PB=runner(b,A,sp*.97,T*1.03,-5.6,11.6,-.05,hf,.02,.55); link(bpy.data.objects.new('ix',None)); ib=inst(c)
-    cam=camera((0,0,1),(0,9,1),70,2.2,8.4)
+    cam=camera((0,0,1),(0,9,1),58,2.6,8.4)
     def up(f):
-        a.frame=a.time=b.frame=b.time=f; a.pose(P(f-.25)[0],P(f+.25)[0]); b.pose(PB(f-.25)[0],PB(f+.25)[0]); keycam(cam,lambda t:(np.array([P(t)[1][0]*.80-.2,.1,1.05])+hand(t,.03,9),np.array([P(t)[1][0]*.93+.32,8.6,.86])+hand(t,.03,11),8.3),f)
+        a.frame=a.time=b.frame=b.time=f; a.pose(P(f-.25)[0],P(f+.25)[0]); b.pose(PB(f-.25)[0],PB(f+.25)[0]); keycam(cam,lambda t:(np.array([P(t)[1][0]*.80-.2,.1,1.05])+hand(t,.03,9),np.array([P(t)[1][0]*.93+.34,8.6,1.17])+hand(t,.03,11),8.3),f)
     return up,50,dict(mist=(2,110))
 @shot
 def cougar():
@@ -212,7 +212,7 @@ def cougar():
 def wolfeye():
     """extreme close-up: wolf lifts its gaze in falling snow"""
     sky(-105,16,.11,dust=1.,tint=(.95,.98,1.06)); sun(-118,17,4.2,(1,.82,.64),1.2); plate_card(P_+'moran_h.exr',900,36,0,.8,(0,0,.7),pitch=5.5,zoff=-10); ground(-20,20,-3,60,200,lambda x,y:.1*fbm(x,y,8,3,.5),snow_mat()); rng=np.random.default_rng(2); nm=needle_mat((.012,.026,.014),(.03,.05,.024),snow=.95); bm=bark_mat(); cs=[conifer(f'w{i}',10+3*i,20+i,1,nm,bm,dens=.7) for i in range(3)]; treeline(cs,[(x,y) for x,y in zip(rng.uniform(-14,14,34),rng.uniform(9,36,34))],rng,(.6,1.1))
-    a=Animal('wolf','grey',strands=330000,rad=1.05,seg=6); m,t,bs,_=mat('sn'); bs.inputs['Base Color'].default_value=(.9,.93,.97,1); n=900; fe=dict(t0=np.full(n,-100.),p=rng.uniform([-2,.6,0],[2.5,6,2.6],(n,3))+[0,0,.8],v=np.stack([rng.normal(-.12,.08,n),rng.normal(0,.05,n),rng.uniform(-.05,.05,n)],1),life=np.full(n,999.),dt=.5/24); fk=Bits(fe,m,.0032,5,g=.15,drag=.8)
+    a=Animal('wolf','grey',strands=330000,rad=1.05,seg=6); m,t,bs,_=mat('sn'); bs.inputs['Base Color'].default_value=(.9,.93,.97,1); n=900; fe=dict(t0=np.full(n,-100.),p=rng.uniform([-2,.6,0],[2.5,6,2.6],(n,3))+[0,0,.8],v=np.stack([rng.normal(-.12,.08,n),rng.normal(0,.05,n),rng.uniform(-.05,.05,n)],1),life=np.full(n,999.),dt=.5/24); fk=Bits(fe,m,.0024,5,g=.15,drag=.8,rnd=True)
     cam=camera((0,0,.7),(0,2,.7),100,2.8,2)
     def P(t): k=float(sm(np.array(t),8,34)); p=bend_neck(a.rest,-.34+.40*k+.012*math.sin(t*.12),-.62+.50*k,a.rest); p=rotz(p,math.radians(22)); return p+np.array([-.05,2.75,.0])/a.sc
     H=P(40)[a.headv].mean(0)*a.sc; print('head',H)

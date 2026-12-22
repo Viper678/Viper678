@@ -10,5 +10,6 @@ r wolf 3 71 1 12 .8
 r bison 3 87 1 12 .8
 r horses 5 73 1 12 .8
 r elkhead 4 54 2 12 .9
+r elkhead 5 40 2 12 .9
 r deer 0 50 1 12 .8
 echo ALLDONE

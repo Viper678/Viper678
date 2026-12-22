@@ -67,21 +67,25 @@ def grade(img,c,f,breath=None):
     x=agx(img*1.0); l=(x@np.array([.2126,.7152,.0722]))[...,None]; x=np.clip(l+(x-l)*c.get('sat',1.22),0,1)
     sh=np.array(c.get('shadow',(-.012,.0,.020))); hh=np.array(c.get('high',(.030,.006,-.035))); x=x+sh*(1-l)**2+hh*l**1.2; k=c.get('con',1.34); p=c.get('piv',.40); x=np.clip(x,0,1); x=np.where(x<p,p*(x/p)**k,1-(1-p)*((1-x)/(1-p))**k)
     x=x+c.get('sharp',.45)*(x-cv2.GaussianBlur(x,(0,0),1.3)); X,Y=np.meshgrid(np.linspace(-1,1,W0),np.linspace(-1,1,H0)); r2=X**2*.8+Y**2*.45; x=x*(1-c.get('vig',.30)*r2**1.3)[...,None]
-    rng=np.random.default_rng(f*7+3); g=rng.standard_normal((H0,W0)).astype('f4'); g=cv2.GaussianBlur(g,(0,0),.75); g=g/g.std(); lum=x.mean(-1); x=x+(g*(.011*(.35+1.3*np.sqrt(np.clip(lum,0,1))*(1-np.clip(lum,0,1)))))[...,None]
+    rng=np.random.default_rng(f*7+3); g=rng.standard_normal((H0,W0)).astype('f4'); g=cv2.GaussianBlur(g,(0,0),.75); g=g/g.std(); lum=x.mean(-1); x=x+(g*(.0075*(.35+1.3*np.sqrt(np.clip(lum,0,1))*(1-np.clip(lum,0,1)))))[...,None]
     return (np.clip(x,0,1)*255+rng.random((H0,W0,1))).clip(0,255).astype('u1')
 C=dict(
- elk=dict(sun=(-60,11),sunc=(1.5,1.02,.62),amb=(.10,.13,.17),rho=.017,H=1.1,nb=.12,nf=.16,far=150,exp=1.25,air=.0007),
+ elk=dict(sun=(-60,11),sunc=(1.5,1.02,.62),amb=(.10,.13,.17),rho=.012,H=1.0,nb=.10,nf=.16,far=150,exp=1.22,air=.0004,con=1.62,piv=.44,sharp=.9,sat=1.25),
  wolf=dict(sun=(118,17),sunc=(1.0,.78,.60),amb=(.13,.18,.26),rho=.010,H=.9,nf=.3,far=80,exp=1.25,dust=.35,pr=.22,plife=14,air=.0022,high=(.02,.008,-.015),shadow=(-.02,0,.03)),
  bison=dict(sun=(-30,14),sunc=(2.6,1.5,.72),amb=(.16,.11,.07),rho=.006,H=1.6,nf=.22,far=110,exp=1.0,dust=.10,pr=.75,plife=34,air=.0012,sat=1.15,btint=(1,.8,.55)),
  eagle=dict(sun=(-105,22),sunc=(.4,.36,.3),amb=(.05,.06,.08),rho=0,air=0,far=20,exp=1.05),
  bear=dict(sun=(60,15),sunc=(1.7,1.25,.82),amb=(.10,.13,.15),rho=.013,H=.6,nb=.05,nf=.28,far=70,exp=1.45,air=.0008,rays=.10),
- bearhead=dict(sun=(-86,14),sunc=(1.0,.7,.4),amb=(.07,.08,.09),rho=.008,far=70,exp=1.05,air=.0009),
+ bearhead=dict(sun=(-86,14),sunc=(1.0,.7,.4),amb=(.07,.08,.09),rho=.008,far=70,exp=1.5,air=.0009,con=1.42,sharp=.8),
  horses=dict(sun=(30,12),sunc=(2.6,1.55,.78),amb=(.16,.11,.07),rho=.005,H=1.4,nf=.22,far=110,exp=1.0,dust=.065,pr=.6,plife=30,air=.0010,sat=1.15,btint=(1,.8,.55)),
  deer=dict(sun=(-48,20),sunc=(1.8,1.35,.85),amb=(.08,.11,.11),rho=.012,H=1.4,nb=.1,nf=.2,far=80,exp=1.15,rays=.085,air=.0018),
  wolfeye=dict(sun=(-118,17),sunc=(.6,.5,.45),amb=(.12,.15,.2),rho=.006,far=40,exp=.92,air=.002,high=(.015,.006,-.01),shadow=(-.02,0,.03)),
  elkhead=dict(sun=(-55,11),sunc=(1.4,.95,.58),amb=(.08,.1,.13),rho=.014,H=2.,far=110,exp=1.2,air=.0012),
- howl=dict(sun=(0,6),sunc=(.9,.32,.10),amb=(.04,.02,.02),rho=.0022,H=.9,z0=1.,far=40,exp=.55,bloom=.3,btint=(1,.6,.3),sat=1.2),
+ howl=dict(sun=(0,6),sunc=(.9,.32,.10),amb=(.04,.02,.02),rho=.0022,H=.9,z0=1.,far=40,exp=.55,bloom=.22,btint=(1,.70,.45),sat=1.22,con=1.62,piv=.46),
 )
+def despeck(a,m,c):
+    """soften under-sampled, defocused far foliage: high local depth variance beyond the subject"""
+    m=m.astype('f4'); mu=cv2.blur(m,(5,5)); sd=np.sqrt(np.clip(cv2.blur(m*m,(5,5))-mu*mu,0,None)); lo=cv2.erode(m,np.ones((5,5))); far=c.get('dsp',.25); k=np.clip(sd/.02,0,1)*np.clip((lo-far)/.05,0,1); k=cv2.GaussianBlur(cv2.dilate(k,np.ones((3,3))),(0,0),1.2)[...,None]
+    return a*(1-k)+cv2.GaussianBlur(a,(0,0),c.get('dss',1.5)*a.shape[1]/1152)*k
 def process(shot,src,out,step,frames=None,scale=1.):
     os.makedirs(out,exist_ok=True); av=sorted(int(p.split('_')[-1][:-4]) for p in os.listdir(src) if p.startswith(shot+'_') and p.endswith('.exr') and 'tmp' not in p); c=C[shot]; cache={}
     def L(f):
@@ -97,5 +101,6 @@ def process(shot,src,out,step,frames=None,scale=1.):
         else:
             lo=max(x for x in av if x<f); hi=min(x for x in av if x>f); (a,ma),(b,mb)=L(lo),L(hi); a,m=interp(a,b,ma,mb); meta=json.load(open(f'{src}/{shot}_{lo:04d}.json')); m2=json.load(open(f'{src}/{shot}_{hi:04d}.json')); meta['M']=((np.array(meta['M'])+np.array(m2['M']))/2).tolist()
             for p in meta.get('extra',{}).get('puffs',[]): p[3]+=1
+        if c.get('dsp',.25)<1: a=despeck(a,m,c)
         a=fog(a,m,meta,c,f); cv2.imwrite(o,grade(a,c,f)[...,::-1],[cv2.IMWRITE_PNG_COMPRESSION,2])
 if __name__=='__main__': process(sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),[int(x) for x in sys.argv[5].split(',')] if len(sys.argv)>5 else None)

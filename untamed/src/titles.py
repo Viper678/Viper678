@@ -17,8 +17,14 @@ def art(howl):
     h=np.asarray(Image.open(howl).convert('RGB').resize((W,H))).astype('f4')/255; b=cv2.GaussianBlur(h,(0,0),1.6); g=cv2.GaussianBlur(h,(0,0),.9)[...,1]; ref=cv2.GaussianBlur(h,(0,0),40)[...,1]
     yy=np.linspace(0,1,H)[:,None]; ink=np.clip((.30-b[...,1])/.04,0,1)*(yy>.30); blade=np.clip((ref*.80-g)/.05,0,1)*(yy>.62); ink=np.maximum(ink,blade)
     m=cv2.morphologyEx((b[...,2]>.47).astype('u1'),cv2.MORPH_OPEN,np.ones((25,25))); n_,lb,st,_=cv2.connectedComponentsWithStats(m); i=1+np.argmax(st[1:,4]); x0,y0,ww=st[i,:3]; R=ww/2; sx,sy=x0+R,y0+R; print('sun',sx,sy,R); GX,GY=np.meshgrid(np.arange(W),np.arange(H)); disc=np.clip(R-np.hypot(GX-sx,GY-sy)+.5,0,1).astype('f4'); ink=ink.astype('f4')
-    k=.80; M=np.array([[k,0,W/2-k*sx],[0,k,-12]],'f4'); wa=lambda a:cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)
-    ink=wa(ink); disc=wa(disc); ink=np.maximum(ink,np.clip((np.linspace(0,H,H)[:,None]-560)/20,0,1)); ink=np.clip((cv2.GaussianBlur(ink,(0,0),1.0)-.5+noise((1.2,3),44)*.035)*7+.5,0,1); disc=np.clip((cv2.GaussianBlur(disc,(0,0),1.5)-.5+noise((1.5,4),45)*.04)*6+.5,0,1)
+    k=.80; M=np.array([[k,0,W/2-k*sx],[0,k,-12]],'f4'); wa=lambda a:cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REFLECT_101)
+    ink=wa(ink); disc=wa(disc); ink=np.maximum(ink,np.clip((np.linspace(0,H,H)[:,None]-560)/20,0,1)); n_,lb,st,_=cv2.connectedComponentsWithStats((ink>.5).astype('u1')); big=1+np.argmax(st[1:,4]); ink=ink*cv2.dilate((lb==big).astype('u1'),np.ones((3,3)))
+    top=H-1-np.argmin((ink>.5)[::-1],0); top=np.minimum(top+0,H-1); rg=np.random.default_rng(6); gr=Image.new('L',(W*2,H*2),0); d_=ImageDraw.Draw(gr); clump=np.interp(np.arange(W),np.linspace(0,W,60),rg.random(60)**1.6)
+    for x in rg.integers(0,W,1500):
+        if rg.random()>clump[x]*1.2 or top[x]<400: continue
+        l=rg.uniform(16,62)*(.5+.7*clump[x]); b_=rg.normal(.12,.28); q=[(2*(x+b_*l*u*u),2*(top[x]+5-l*u)) for u in np.linspace(0,1,7)]
+        for i_ in range(6): d_.line([q[i_],q[i_+1]],fill=255,width=max(1,4-i_//2))
+    ink=np.maximum(ink,np.asarray(gr.resize((W,H),Image.LANCZOS)).astype('f4')/255); ink=np.clip((cv2.GaussianBlur(ink,(0,0),.7)-.42+noise((1.2,3),44)*.035)*7+.5,0,1); disc=np.clip((cv2.GaussianBlur(disc,(0,0),1.5)-.5+noise((1.5,4),45)*.04)*6+.5,0,1)
     X,Y=np.meshgrid(np.linspace(-1,1,W),np.linspace(-1,1,H)); pap=noise((1,3,9,40),21)*.020+noise((60,120),4)*.03; brush=gaussian_filter(np.random.default_rng(2).standard_normal((H,W)),(1.2,60)); brush=brush/brush.std()*.030
     red=np.array([.640,.062,.034])*(1.08-.55*np.clip(X**2*.8+Y**2*.5,0,1.2)+pap+brush)[...,None]; cream=np.array([.95,.80,.56])*(1+pap[...,None]); wear=np.clip((noise((1.2,3.5),31)+2.3)/.4,.25,1)[...,None]
     a=red*(1-disc[...,None]*wear)+cream*disc[...,None]*wear; iw=ink[...,None]*np.clip((noise((1,3),12)+2.7)/.4,.72,1)[...,None]; return a*(1-iw)+np.array([.030,.015,.013])*iw

@@ -264,6 +264,7 @@ class Animal:
         if name=='wolf': # black-tipped saddle, tail tip and nape; pale cheeks, brows and legs
             y0=R[:494,1].min(); y_,z_=root[:,1],root[:,2]; h_=np.einsum('ij,ij->i',s.bw,hv[q]); tz_=np.interp(y_,[y0+.30,y0+.45,0,.45],[.80,.74,.70,.70]); jt=rng.normal(0,.03,strands); sad=sm(z_+jt,tz_-.10,tz_+.0)*(h_<.5); c=c*(1-.62*sad)[:,None]; shl=sm(z_+jt,.42,.56)*(1-sm(z_+jt,.58,.68))*(h_<.5); c=c*(1+.22*shl)[:,None]
             hh=h_>.5; yy=y_-y0; ez=.5*(R[492,2]+R[493,2]); ey_=.5*(R[492,1]+R[493,1]); br=hh&(z_>ez+.012)&(yy>.05); c[br]*=.62; ck=hh&(z_+jt*.3<ez-.012)&(yy>.03); c[ck]=c[ck]*.35+pal(.44,.41,.37)*.75; de=np.minimum(np.linalg.norm(root-R[492],axis=1),np.linalg.norm(root-R[493],axis=1)); bw_=(de>.016)&(de<.030)&(z_>ez+.006); c[bw_]=pal(.50,.46,.41); c[hh&(np.abs(root[:,0])<.012)&(z_>ez-.03)&(yy>.03)&(yy<.12)]*=.55; c[(y_>.62)&(rng.random(strands)<.55)]*=.4
+        if name=='bearBrown': yy=root[:,1]-R[:494,1].min()+rng.normal(0,.004,strands); c[yy<.040]=pal(.016,.013,.012); mz=(yy>=.04)&(yy<.17); c[mz]=c[mz]*(.62+.38*np.clip((yy[mz]-.04)/.13,0,1))[:,None]
         if name=='bison': # near-black head and bonnet, dark shanks and hooves, sun-bleached cape
             y_,z_=root[:,1],root[:,2]; h_=np.einsum('ij,ij->i',s.bw,hv[q]); c*=(1-.62*np.clip(h_,0,1))[:,None]; zc_=s.A[:,:,2].min(0); zc_=ip1(s.M@((zc_-zc_.min())*s.sc)); lg=1-sm(zc_,.25,.55); c=lerp(c,c*.33,lg); c[zc_<.085+rng.normal(0,.006,strands)]=pal(.016,.013,.012); ec=[R[v_].mean(0) for v_,_ in s.eyes]; de=np.min([np.linalg.norm(root-e_,axis=1) for e_ in ec],0); P[de<.040]*=.10; c[de<.075]*=.35; P[(de<.085)&(de>=.040)]*=.45
             s.loc=np.stack([np.einsum('ijk,ik->ij',P,T1),np.einsum('ijk,ik->ij',P,T2),np.einsum('ijk,ik->ij',P,nn)],2).astype('f4'); cp=(y_<.1)&(z_>1.35)&(h_<.4); c[cp]*=1.45
@@ -275,7 +276,7 @@ class Animal:
             zc=np.interp(root[:,1],[y0,y0+.32],[R[:494][R[:494,1]<y0+.04,2].mean(),R[492,2]]); up=root[:,2]-zc; br=hs&(yy>.03)&(up>.012)&(np.abs(root[:,0])<.030); c[br]=c[br]*.50; fo=hs&(up>.030)&(yy>.12); c[fo]*=.72
             chin=hs&(yy<.20)&(up<-.022+jt); c[chin]=pal(.66,.61,.53)*rng.lognormal(0,.12,(int(chin.sum()),1)); mb=hs&(yy+jt>.028)&(yy+jt<.055)&(np.abs(root[:,0])>.008); c[mb]=pal(.68,.63,.55); eb=hs&(yy+jt>.055)&(yy+jt<.074)&(up<.012); c[eb]=pal(.045,.030,.022)
             ring=(de+jt>er*1.45)&(de+jt<er*2.15); c[ring]=pal(.60,.54,.45); dk_=de+jt<=er*1.45; c[dk_]=pal(.030,.020,.015); ns_=hs&(yy+jt<.026); c[ns_]=pal(.012,.010,.010)
-        if name in('horse','deer','elk','bison'): # streaky coat variation, a centimetre across and several long, following the lie of the hair
+        if name in('horse','deer','elk','bison','bearBrown'): # streaky coat variation, a centimetre across and several long, following the lie of the hair
             g2=np.random.default_rng(11+seed); st_=0
             for lam,am in((.020,.55),(.045,.6),(.12,.55)):
                 ct_=g2.uniform(root.min(0),root.max(0),(int(9/(lam*lam*3.2)),3)); w3=np.array([1.,.38,.8]); val=g2.normal(0,1,len(ct_)); dd,ii=cKDTree(ct_*w3).query(root*w3,4); ww=np.exp(-(dd/(lam*.8))**2)+1e-9; st_=st_+am*(ww*val[ii]).sum(1)/ww.sum(1)
@@ -398,7 +399,7 @@ def tube(P,R,sides,V,F,UV,vscale=1.):
         for k in range(sides): a=2*math.pi*k/sides; V.append(P[i]+R[i]*(math.cos(a)*u+math.sin(a)*w)); UV.append((k/sides if k<=sides/2 else 1-k/sides,l*vscale,0))
     for i in range(n-1):
         for k in range(sides): a=base+i*sides+k; b=base+i*sides+(k+1)%sides; F.append((a,b,b+sides,a+sides))
-def conifer(name,h=16,seed=0,snow=0.,nm=None,bm=None,crown=.06,width=.19,dead=0.,dens=1.,nw=.012,nl=.075):
+def conifer(name,h=16,seed=0,snow=0.,nm=None,bm=None,crown=.06,width=.19,dead=0.,dens=1.,nw=.012,nl=.075,br=1.,irr=0.,sag=.10):
     """spruce/lodgepole; needles modelled as geometry. returns collection"""
     rng=np.random.default_rng(seed); c=coll(name); V,F,UV=[],[],[]; n=14; z=np.linspace(-.3,h,n); wob=np.cumsum(rng.normal(0,.012*h/16,(n,2)),0); r0=h*.0125
     tube(np.c_[wob,z],np.maximum(r0*(1-z/h*.97),.006),12,V,F,UV,.25); NV=[];NF=[];NR=[];NS=[]
@@ -406,15 +407,16 @@ def conifer(name,h=16,seed=0,snow=0.,nm=None,bm=None,crown=.06,width=.19,dead=0.
         P=np.asarray(P); m_=count; t=rng.random(m_)*(len(P)-1); i=t.astype(int); f=(t-i)[:,None]; q=P[i]*(1-f)+P[np.minimum(i+1,len(P)-1)]*f; d=P[np.minimum(i+1,len(P)-1)]-P[i]; d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9; r=rng.normal(0,1,(m_,3)); r-= (r*d).sum(1,keepdims=True)*d; r/=np.linalg.norm(r,axis=1,keepdims=True); r[:,2]=np.maximum(r[:,2],-.35); dd=d*.75+r*.75; dd/=np.linalg.norm(dd,axis=1,keepdims=True); s_=np.cross(dd,rng.normal(0,1,(m_,3))); s_/=np.linalg.norm(s_,axis=1,keepdims=True); L=ln*rng.uniform(.7,1.2,(m_,1)); b=len(NV) if False else sum(len(a) for a in NV); A=np.stack([q-s_*tw/2,q+s_*tw/2,q+dd*L],1).reshape(-1,3); NV.append(A); NF.append(np.arange(m_*3).reshape(-1,3)+b); NR.append(np.repeat(rng.random(m_),3)); sn=np.clip(r[:,2]*1.2+.35+rng.normal(0,.25,m_),0,1); NS.append(np.repeat(sn,3))
     z0=crown*h; z_=z0
     while z_<h*.985:
-        k=rng.integers(3,6); fr=(z_-z0)/(h-z0); Lb=h*width*(1-fr)**.75*(.35+.65*min(1,fr*7))+.12
+        k=int(rng.integers(3,6)); fr=(z_-z0)/(h-z0); gap=1-irr*max(0,math.sin(z_*2.1+seed)*math.sin(z_*.83+2*seed)); Lb=h*width*(1-fr)**.75*(.35+.65*min(1,fr*7))+(.12 if br==1 else .03+.09*min(1,(1-fr)*6))
         for j in range(k):
             if rng.random()<dead: continue
-            a=rng.random()*6.283; L_=Lb*rng.uniform(.65,1.12); up=(.45*fr-.32)+rng.normal(0,.07); m_=6; t=np.linspace(0,1,m_); c0=np.array([np.interp(z_,z,wob[:,0]),np.interp(z_,z,wob[:,1])]); hz=t*L_*math.cos(up); zz=z_+t*L_*math.sin(up)-.10*L_*np.sin(t*math.pi*.9)*(1-fr)+.10*L_*t**3; P=np.c_[c0[0]+hz*math.cos(a),c0[1]+hz*math.sin(a),zz]; tube(P,np.linspace(.012+.012*L_/3,.003,m_),4,V,F,UV,1.)
-            ns=int(6+L_*11)
+            a=rng.random()*6.283; L_=Lb*rng.uniform(.65-.3*irr,1.12+.2*irr)*gap*(1+irr*.35*math.sin(2*a+seed+z_*.6)); up=(.45*fr-.32)+rng.normal(0,.07); m_=6; t=np.linspace(0,1,m_); c0=np.array([np.interp(z_,z,wob[:,0]),np.interp(z_,z,wob[:,1])]); hz=t*L_*math.cos(up); zz=z_+t*L_*math.sin(up)-sag*L_*np.sin(t*math.pi*.9)*(1-fr)+.10*L_*t**3; P=np.c_[c0[0]+hz*math.cos(a),c0[1]+hz*math.sin(a),zz]; tube(P,np.linspace(.012+.012*L_/3,.003,m_),4,V,F,UV,1.)
+            ns=int((6+L_*11)*(1+.35*(br-1)))
             for q in range(ns):
                 s_=rng.uniform(.12,1); b=np.array([np.interp(s_,t,P[:,k_]) for k_ in range(3)]); sl=(.16+.30*L_*(1-s_)*.8)*rng.uniform(.7,1.2); sa=a+rng.choice([-1,1])*rng.uniform(.6,1.1); e=b+np.array([math.cos(sa)*sl,math.sin(sa)*sl,-.10*sl+rng.normal(0,.05)*sl]); mid=(b+e)/2+np.array([0,0,.04*sl]); needles([b,mid,e],None,int((30+190*sl)*dens),nl,nw)
             needles(P[2:],None,int(110*L_*dens),nl,nw)
-        z_+=h*.016*rng.uniform(.6,1.4)*(1.25-.6*fr)+.03
+        z_+=h*.016*rng.uniform(.6,1.4)*(1.25-.6*fr)/br+.03/br
+    if br!=1: tp_=np.array([[wob[-1,0],wob[-1,1],h*.955],[wob[-1,0],wob[-1,1],h*.98],[wob[-1,0]+.01,wob[-1,1],h+.10]]); tube(tp_,[.014,.010,.003],5,V,F,UV); needles(tp_,None,int(420*dens),nl*.9,nw)
     tm=mesh(name+'t',np.array(V),np.array(F),bm); attr(tm,'buv','FLOAT_VECTOR','POINT',np.array(UV)); link(bpy.data.objects.new(name+'t',tm),c)
     A=np.concatenate(NV); me=mesh(name+'n',A,np.concatenate(NF),nm,smooth=False); 
     if len(me.vertices)==len(A): attr(me,'rnd','FLOAT','POINT',np.concatenate(NR)); attr(me,'snow','FLOAT','POINT',np.concatenate(NS))

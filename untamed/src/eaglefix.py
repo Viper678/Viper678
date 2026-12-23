@@ -1,6 +1,6 @@
 """break the mirror symmetry of the plate past its right-hand edge (visible from frame ~46)"""
 import cv2,numpy as np
-for f in range(44,72):
+for f in range(44,70):
     p=f'out/eagle/{f:04d}.png'; im=cv2.imread(p).astype('f4'); s=1677-12.15*(f-67); h,w=im.shape[:2]
     if s>w: continue
     X,Y=np.meshgrid(np.arange(w,dtype='f4'),np.arange(h,dtype='f4')); d=np.clip(X-s,0,None); sm=cv2.GaussianBlur(im,(0,0),1.6); g=im-sm

@@ -3,7 +3,7 @@ r(){ for k in 1 2 3; do python $S/src/shots.py $1 $2 $3 $4 $5 $6 fr 2>&1 | grep 
 r eagle 4 70 1 48 1
 r howl 0 108 2 16 1
 r bearhead 0 60 2 14 .9
-r bear 6 72 2 14 .9
+r bear 6 72 2 16 .9
 r deer 1 49 1 14 .9
 r elk 4 102 2 18 .95
 r horses 6 72 1 14 .9

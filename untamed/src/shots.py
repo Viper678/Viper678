@@ -150,26 +150,26 @@ def rock_mat(wet=1):
 def bear():
     """grizzly wading a mountain river, backlit"""
     bank=lambda x,y: np.clip((y-15.5-1.2*fbm(x,y*0,4,3,.35))*.35,-.5,1.6)+.12*fbm(x,y,5,4,.8)*(y>14); hf=lambda x,y: np.where(y>12,bank(x,y),-.55+.10*fbm(x,y,6,4,.9))
-    sky(80,13,.11,dust=2.,tint=(1.05,.98,.9)); sun(80,16,7.,(1,.74,.48),.8); plate_card(P_+'moran_h.exr',900,36,5.5,.85,(0,0,1.5),pitch=6.2,zoff=-10)
+    sky(112,14,.11,dust=2.,tint=(1.05,.98,.9)); sun(114,18,7.,(1,.74,.48),.8); plate_card(P_+'moran_h.exr',900,36,5.5,.85,(0,0,1.5),pitch=6.2,zoff=-10)
     ground(-50,50,-3,110,500,hf,dirt_mat((.05,.042,.03),(.13,.105,.075),2.2)); rng=np.random.default_rng(31); rm=rock_mat(); av=lambda x,y: (abs(x)<4.2 and 5.5<y<9.4) or (abs(x)<2.2 and y<6)
     rocks(75,((-12,12),(3.2,17)),rng,lambda x,y:np.maximum(hf(x,y),-.12),rm,.12,.75,av); rocks(120,((-30,30),(14.5,20)),rng,hf,rm,.15,.9)
     nm=needle_mat(); bm=bark_mat('pine',(.6,.55,.5)); cs=[conifer(f'c{i}',12+4*i,40+i,0,nm,bm,dens=.8) for i in range(3)]; pts=[(x,y) for x,y in zip(rng.uniform(-55,55,120),rng.uniform(22,95,120)) if not abs(x-4-y*.05)<5+y*.05]; treeline(cs,pts,rng,(.6,1.1),hf)
     cols=((.05,.05,.018),(.20,.17,.06),(.42,.34,.15)); gm=grass_mat(*cols,trans=.5); c2=coll('cl'); [link(bpy.data.objects.new(f'e{i}',blade_mesh(f'e{i}',50,.45,.009,.25,rng,bend=.8,m=gm)),c2) for i in range(4)]; gg=ground(-32,32,17.5,60,200,hf,None,name='gb'); gg.hide_render=True; scatter(gg,c2,5.5,(.6,1.3),.1,1.,3)
     wm,Tn=water_mat(1.,(1.0,-.25)); wx=ground(-50,50,-3,19,900,lambda x,y:.022*fbm(x*1.2,y,9,4,1.1),wm); 
-    a=Animal('bearBrown',None,strands=190000,rad=.95); adv=walk_advance(a.rig,.50)*a.sc; T=46.
+    a=Animal('bearBrown',None,strands=480000,rad=1.,sub=3); adv=walk_advance(a.rig,.50)*a.sc; T=46.
     legs=lambda t:[np.array([-1.9+adv*t/T+o_,7.4+q_]) for o_ in(.62,-.62) for q_ in(.17,-.17)]
     XY=np.array([(v.co.x,v.co.y) for v in wx.data.vertices]); fo=attr(wx.data,'foam','FLOAT','POINT',np.zeros(len(XY)))
     def P(t): p=walk(a.rest,a.rig,(t/T)%1,.50,.10,neck=-.10+.05*math.sin(t*.06),yaw=-.30-.12*math.sin(t*.045)); p=rotz(p,math.radians(90-10)); return p+np.array([-1.9+adv*t/T,7.4-.17*(-1.9+adv*t/T),-.40])/a.sc
-    wet,t_,bs,_o=mat('drop'); bs.inputs['Base Color'].default_value=(.86,.91,.94,1); bs.inputs['Roughness'].default_value=.08; bs.inputs['IOR'].default_value=1.33; bs.inputs['Transmission Weight'].default_value=.75; bs.inputs['Alpha'].default_value=1
+    wet,t_,bs,_o=mat('drop'); bs.inputs['Base Color'].default_value=(.86,.91,.94,1); bs.inputs['Roughness'].default_value=.08; bs.inputs['IOR'].default_value=1.33; bs.inputs['Transmission Weight'].default_value=.95; bs.inputs['Alpha'].default_value=1
     def Q(t): return None,(-1.9+adv*t/T+(.62 if int(t*4/T)%2 else -.62),7.4,0.02)
-    e=kicks(Q,T,-20,100,520,.60,.62/24,9,up=(.4,2.4),floor=-.02,per=4.); B=Bits(e,wet,.0040,2,drag=.3,rnd=True)
+    e=kicks(Q,T,-20,100,1100,.60,.62/24,9,up=(.4,2.4),floor=-.02,per=4.); B=Bits(e,wet,.0023,2,drag=.3,rnd=True)
     cam=camera((0,0,1),(0,8,1),66,2.4,7)
     def up(f):
         a.frame=a.time=f; a.pose(P(f-.25),P(f+.25)); B.pose(f); Tn.outputs[0].default_value=f/24*.75; ff=np.zeros(len(XY))
         for l in legs(f): d_=XY-l; ff+=.30*np.exp(-(d_[:,0]**2+d_[:,1]**2)/.15)+.24*np.exp(-((d_[:,0]-.0+.55)**2/.5+d_[:,1]**2/.06))*1
         ff+=.16*np.clip(fbm(XY[:,0]*.9-f*.02,XY[:,1]*1.6,3,4,.9),0,1); attr(wx.data,'foam','FLOAT','POINT',ff); wx.data.update_tag()
         keycam(cam,lambda t:(np.array([-.5+.006*t,.0,.48])+hand(t,.02,3),np.array([-.85+.016*t,7.4,.60])+hand(t,.012,6),6.9),f)
-    return up,76,dict(mist=(2,120))
+    return up,76,dict(sh=.35,mist=(2,120))
 @shot
 def horses():
     """wild horses at a gallop, backlit"""

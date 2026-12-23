@@ -1,7 +1,9 @@
 import sys,os; sys.path.insert(0,__import__('os').environ['WS']+'/src'); from post import *; from exr import read
-OUT='out/dawn'; os.makedirs(OUT,exist_ok=True); N=128; B=read('plates/dawn_nomist.exr').copy(); z=read('plates/dawn_z.exr')[...,0]*100.; h,w=z.shape; sky=z<1
+OUT=os.environ.get('DOUT','out/dawn'); os.makedirs(OUT,exist_ok=True); N=128; B=read('plates/dawn_nomist.exr').copy(); z=read('plates/dawn_z.exr')[...,0]*100.; h,w=z.shape; sky=z<1
 k_=cv2.erode(sky.astype('u1'),np.ones((9,9))).astype('f4'); k_=cv2.GaussianBlur(k_,(0,0),2)[...,None]; m_=sky.astype('f4')[...,None]; g_=lambda a:cv2.GaussianBlur(a,(0,0),5).reshape(h,w,-1); B=B*(1-k_)+g_(B*m_)/np.maximum(g_(m_),1e-3)*k_
-with OpenEXR.File('fg.exr',separate_channels=True) as f: ch=f.channels(); FG=np.stack([np.array(ch[c].pixels,'f4') for c in 'RGBA'],-1)
+with OpenEXR.File('fg2.exr',separate_channels=True) as f: ch={}; [ch.update(q.channels) for q in f.parts]; FG=np.stack([np.array(ch['ViewLayer.Combined.'+c].pixels,'f4') for c in 'RGBA'],-1); MZ=np.array(ch['ViewLayer.Mist.Z'].pixels,'f4')
+# ground haze between the trees: thickens with distance, thins with height in frame
+fh,fw=MZ.shape; dist=2+np.clip(MZ,0,1)*140; yy_=np.linspace(0,1,fh)[:,None]; hz=1-np.exp(-np.clip(dist-14,0,None)*(.0005+.0027*np.clip((yy_-.38)/.45,0,1)**2.2)); FG[...,:3]=FG[...,:3]*(1-hz[...,None])+hz[...,None]*FG[...,3:]*np.array([.60,.515,.475],"f4")*.92
 fov,az,pitch,cH=34,254,6.3,2175; fz=cv2.resize(z,(w//3,h//3),interpolation=cv2.INTER_NEAREST); fs=fz<1; hh,ww=fz.shape; f_=(ww/2)/math.tan(math.radians(fov/2)); X,Y=np.meshgrid(np.arange(ww)-ww/2+.5,-(np.arange(hh)-hh/2+.5)); p=math.radians(pitch); d=np.stack([X,f_*np.cos(p)-Y*np.sin(p),f_*np.sin(p)+Y*np.cos(p)],-1); d/=np.linalg.norm(d,axis=-1,keepdims=True); zz=np.where(fs,30000,fz)
 def mist(t):
     """ray-marched valley fog bank on the real terrain (metres)"""

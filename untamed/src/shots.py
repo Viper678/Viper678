@@ -249,7 +249,7 @@ def bearhead():
 # ---------- driver ----------
 def go(name,f0,f1,step,spp,scale,out):
     sc=reset(1280,536,spp); sc.render.resolution_percentage=int(scale*100); bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
-    c=sc.cycles; c.adaptive_min_samples=6; c.adaptive_threshold=.04
+    c=sc.cycles; c.adaptive_min_samples=6; c.adaptive_threshold=float(os.environ.get('ATH','.04'))
     up,n,meta=SH[name](); sc.render.motion_blur_shutter=meta.get('sh',.5); f1=min(f1,n) if f1>0 else n; ms=wild.SC.world.mist_settings; ms.start,ms.depth=meta['mist']; ms.falloff='LINEAR'; wild.SC.view_layers[0].use_pass_mist=True
     im=sc.render.image_settings
     try: im.media_type='MULTI_LAYER_IMAGE'

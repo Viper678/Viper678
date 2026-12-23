@@ -6,8 +6,8 @@ r bearhead 0 60 2 14 .9
 r bear 6 72 2 16 .9
 r deer 1 49 1 14 .9
 r elk 4 102 2 18 .95
-r horses 6 72 1 14 .9
-r bison 4 86 1 14 .9
+ATH=.015 r horses 6 72 1 26 .9
+ATH=.015 r bison 4 86 1 26 .9
 r wolf 4 70 1 14 .9
 r elkhead 4 40 1 16 .9
 r elkhead 40 54 2 16 .9

@@ -15,6 +15,7 @@ Watch: [`untamed.mp4`](untamed.mp4) (1920x1080, 24 fps, 2.39:1 letterbox, stereo
 | Shots | `wild.py`, `shots.py`, `render_all.sh` | Blender Cycles path tracing: hair-strand fur, grass, snow, water, motion blur, depth of field |
 | Opening | `fg.py`, `dawn.py` | Parallax push-in with ray-marched valley mist |
 | Finishing | `post.py`, `eaglefix.py` | Temporal denoise, frame interpolation, volumetric dust and fog, film tone curve, bloom, grain |
+| Print | `tone.py` | Black and white points per shot, set from the tonal range measured in real wildlife photographs |
 | Titles | `titles.py` | Cards, and a two-ink print made from a rendered frame |
 | Sound | `music.py`, `master.sh` | Score and every effect (howl, bugle, growl, hooves, water) synthesised from scratch |
 | Edit | `edl.py`, `assemble.py` | Cut on a 90 bpm grid, 16 frames per beat, and encoded with ffmpeg |
@@ -23,6 +24,14 @@ The scripts read a work folder from the `WS` environment variable (it holds `src
 mesh repository checkout from `ROME`.
 They need Python with `bpy`, `numpy`, `scipy`, `opencv-python-headless`, `OpenEXR`, `rasterio`, `pillow` and
 `soundfile`, plus ffmpeg. A full render takes several hours on 4 CPU cores.
+
+## How real does it look?
+
+Two public CLIP models scored frames of the finished video as "photograph" against "computer-generated", next to real
+wildlife photographs. They disagree. The RN50 model (which was also used to find weak spots, so it is not independent)
+puts 8 of 10 animal shots level with or above real photographs, with the wide elk and the bison below. The RN101 model, never used for
+tuning, puts only the elk close-up, wide elk, eagle and deer within the real range, and rates the wolf, horses, bison
+and bear well below it. Photorealism is therefore not established by this test, and no comparison with any game was made.
 
 ## Third-party material
 

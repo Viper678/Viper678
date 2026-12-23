@@ -42,7 +42,7 @@ def shot(f): SH[f.__name__]=f; return f
 def elk():
     """bull elk walking through misty gold meadow, Tetons behind"""
     hf=lambda x,y: .10*fbm(x,y,3,3,.35)+.012*np.clip(y-6,0,None)*0
-    sun_az=114; sky(sun_az,11,.085,dust=2.0); sun(sun_az,14,6.5,(1,.70,.43),.8)
+    sun_az=114; sky(sun_az,11,.085,dust=2.0); sun(sun_az,17,6.8,(1,.79,.57),.8)
     plate_card(P_+'dawn_h.exr',900,34,0,.95,(0,0,1.5),pitch=5.4,zoff=-14)
     cols=((.05,.045,.018),(.30,.215,.085),(.62,.46,.22))
     g,_=grassfield((-60,60,-2,150),(-8,8,-1,17),cols,h=.50,dens=(38,2.6),hf=hf,seed=1,wind=.10,seedheads=.45)
@@ -101,7 +101,7 @@ def bison():
     cols=((.045,.036,.016),(.25,.17,.065),(.52,.36,.16)); g,_=grassfield((-60,60,-2,140),(-12,12,1,20),cols,h=.24,dens=(30,2.6),hf=hf,seed=2,wind=.10,seedheads=.3,wd=.005)
     T=20.; V=[]; 
     for i in range(3):
-        c=coll(f'b{i}'); a=Animal('bison',None,strands=(460000,240000,240000)[i],rad=1.,sub=3,coll_=c,seed=i); dress(a,'bison'); a.A2=gbase(a.A); V.append((a,c,.33*i))
+        c=coll(f'b{i}'); a=Animal('bison',None,strands=(460000,300000,300000)[i],rad=1.,sub=3,coll_=c,seed=i,seg=8); dress(a,'bison'); a.A2=gbase(a.A); V.append((a,c,.33*i))
     a0=V[0][0]; sp=gait(a0.A2,'bison')*a0.sc/T*.92; rng=np.random.default_rng(3); H=math.radians(-24); d=np.array([math.cos(H),math.sin(H)]); n_=np.array([-d[1],d[0]])
     lay=[(0,-4.2,0,1.),(1,-1.5,3.1,1.),(2,-7.6,2.2,.93),(1,-10.8,-.3,.97),(2,2.6,6.8,1.02),(0,-5.2,7.2,.95),(1,-13.5,4.9,.9),(2,-2.,11.5,.96),(0,6.5,11.,.98),(1,-9.,11.,1.),(2,-17,8.5,.9),(0,-14.,14.,.95),(1,2.,16.5,.95),(2,11,17,.97),(1,-20,14,.95),(0,-7,20,1.),(2,-25,3.5,.95),(1,7,24,1.)]
     C0=np.array([2.5,12.5]); I=[(inst(V[k][1]),along,lat,s_) for k,along,lat,s_ in lay]

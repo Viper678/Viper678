@@ -70,7 +70,7 @@ def grade(img,c,f,breath=None):
     rng=np.random.default_rng(f*7+3); g=rng.standard_normal((H0,W0)).astype('f4'); g=cv2.GaussianBlur(g,(0,0),.75); g=g/g.std(); lum=x.mean(-1); x=x+(g*(.0075*(.35+1.3*np.sqrt(np.clip(lum,0,1))*(1-np.clip(lum,0,1)))))[...,None]
     return (np.clip(x,0,1)*255+rng.random((H0,W0,1))).clip(0,255).astype('u1')
 C=dict(
- elk=dict(sun=(-60,11),sunc=(1.5,1.02,.62),amb=(.10,.13,.17),rho=.012,H=1.0,nb=.10,nf=.16,far=150,exp=1.22,air=.0004,con=1.62,piv=.44,sharp=.9,sat=1.25),
+ elk=dict(sun=(-60,11),sunc=(1.5,1.02,.62),amb=(.10,.13,.17),rho=.012,H=1.0,nb=.10,nf=.16,far=150,exp=1.22,air=.0004,con=1.58,piv=.44,sharp=.9,sat=1.12),
  wolf=dict(sun=(118,17),sunc=(1.0,.78,.60),amb=(.13,.18,.26),rho=.006,H=.9,nf=.3,far=80,exp=1.15,dust=.35,pr=.22,plife=14,air=.0010,con=1.5,piv=.50,sharp=.9,sat=1.12,high=(.02,.008,-.015),shadow=(-.02,0,.03),tnr=0),
  bison=dict(sun=(-30,14),sunc=(2.1,1.27,.66),amb=(.16,.11,.07),rho=.0025,H=1.6,nf=.22,far=110,exp=.95,dust=.045,pr=.75,plife=34,air=.0002,sat=1.14,btint=(1,.8,.55),con=1.52,piv=.48,sharp=1.0,tnr=0),
  eagle=dict(sun=(-105,22),sunc=(.4,.36,.3),amb=(.05,.06,.08),rho=0,air=0,far=20,exp=1.05,con=1.42,tnr=.04),
@@ -86,7 +86,7 @@ def bgsoft(img,m,c):
     """smooth the defocused backdrop only (depth-masked, so subjects stay untouched)"""
     k=c.get('bgs',1.7)
     if not k: return img
-    k=k*img.shape[1]/1280; w=(cv2.erode((m>.965).astype('f4'),np.ones((3,3),'u1')))[...,None]; b=cv2.GaussianBlur(img*w,(0,0),k)/np.maximum(cv2.GaussianBlur(w[...,0],(0,0),k),1e-3)[...,None]; return img*(1-w)+b*w
+    k=k*img.shape[1]/1280; w=(cv2.erode((m>.965).astype('f4'),np.ones((3,3),'u1')))[...,None]; b=cv2.GaussianBlur(img*w,(0,0),k)/np.maximum(cv2.GaussianBlur(w[...,0],(0,0),k),1e-3)[...,None]; wb=cv2.GaussianBlur(cv2.erode(w[...,0],np.ones((5,5),'u1')),(0,0),1.6)[...,None]*w; return img*(1-wb)+b*wb
 def despeck(a,m,c):
     """soften under-sampled, defocused far foliage: high local depth variance beyond the subject"""
     m=m.astype('f4'); mu=cv2.blur(m,(5,5)); sd=np.sqrt(np.clip(cv2.blur(m*m,(5,5))-mu*mu,0,None)); lo=cv2.erode(m,np.ones((5,5))); far=c.get('dsp',.25); k=np.clip(sd/.02,0,1)*np.clip((lo-far)/.05,0,1); k=cv2.GaussianBlur(cv2.dilate(k,np.ones((3,3))),(0,0),1.2)[...,None]

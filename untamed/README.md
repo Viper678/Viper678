@@ -28,10 +28,25 @@ They need Python with `bpy`, `numpy`, `scipy`, `opencv-python-headless`, `OpenEX
 ## How real does it look?
 
 Two public CLIP models scored frames of the finished video as "photograph" against "computer-generated", next to real
-wildlife photographs. They disagree. The RN50 model (which was also used to find weak spots, so it is not independent)
-puts 8 of 10 animal shots level with or above real photographs, with the wide elk and the bison below. The RN101 model, never used for
-tuning, puts only the elk close-up, wide elk, eagle and deer within the real range, and rates the wolf, horses, bison
-and bear well below it. Photorealism is therefore not established by this test, and no comparison with any game was made.
+wildlife photographs (1.00 = surely a photograph).
+
+| Shot | RN50: trailer | RN50: real photos | RN101: trailer | RN101: real photos |
+|---|---|---|---|---|
+| Elk, wide | .32 | .67 | .27 | .38 |
+| Elk, close-up | .96 | .67 | .88 | .38 |
+| Eagle | .98 | .94 | .30 | .27 |
+| Bear, wading | .84 | .76 | .07 | .75 |
+| Bear, close-up | .98 | .76 | .07 | .75 |
+| Wolf, running | .99 | .84 | .02 | .96 |
+| Wolf, close-up | .99 | .84 | .01 | .96 |
+| Deer | .67 | .61 | .21 | .11 |
+| Horses | .85 | .54 | .00 | .93 |
+| Bison | .41 | .72 | .02 | .29 |
+
+The models disagree. RN50 puts 8 of 10 shots level with or above real photographs, but it was also used to find weak
+spots, so it is not independent. RN101 was never used for tuning, and it rates the bear, wolf, horses and bison far below
+real photographs; rebuilding their coats and faces did not raise its scores. Photorealism is therefore not established by
+this test, and no comparison with any game was made.
 
 ## Third-party material
 

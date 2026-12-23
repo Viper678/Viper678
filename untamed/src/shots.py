@@ -212,7 +212,7 @@ def cougar():
 def wolfeye():
     """extreme close-up: wolf lifts its gaze in falling snow"""
     sky(-105,16,.11,dust=1.,tint=(.95,.98,1.06)); sun(-118,17,4.2,(1,.82,.64),1.2); plate_card(P_+'moran_h.exr',900,36,0,.8,(0,0,.7),pitch=5.5,zoff=-10); ground(-20,20,-3,60,200,lambda x,y:.1*fbm(x,y,8,3,.5),snow_mat()); rng=np.random.default_rng(2); nm=needle_mat((.012,.026,.014),(.03,.05,.024),snow=.95); bm=bark_mat(); cs=[conifer(f'w{i}',10+3*i,20+i,1,nm,bm,dens=.7) for i in range(3)]; treeline(cs,[(x,y) for x,y in zip(rng.uniform(-14,14,34),rng.uniform(9,36,34))],rng,(.6,1.1))
-    a=Animal('wolf','grey',strands=330000,rad=1.05,seg=6); m,t,bs,_=mat('sn'); bs.inputs['Base Color'].default_value=(.9,.93,.97,1); n=900; fe=dict(t0=np.full(n,-100.),p=rng.uniform([-2,.6,0],[2.5,6,2.6],(n,3))+[0,0,.8],v=np.stack([rng.normal(-.12,.08,n),rng.normal(0,.05,n),rng.uniform(-.05,.05,n)],1),life=np.full(n,999.),dt=.5/24); fk=Bits(fe,m,.0024,5,g=.15,drag=.8,rnd=True)
+    a=Animal('wolf','grey',strands=420000,rad=1.,seg=6,sub=3); m,t,bs,_=mat('sn'); bs.inputs['Base Color'].default_value=(.9,.93,.97,1); n=900; fe=dict(t0=np.full(n,-100.),p=rng.uniform([-2,.6,0],[2.5,6,2.6],(n,3))+[0,0,.8],v=np.stack([rng.normal(-.12,.08,n),rng.normal(0,.05,n),rng.uniform(-.05,.05,n)],1),life=np.full(n,999.),dt=.5/24); fk=Bits(fe,m,.0024,5,g=.15,drag=.8,rnd=True)
     cam=camera((0,0,.7),(0,2,.7),100,2.8,2)
     def P(t): k=float(sm(np.array(t),8,34)); p=bend_neck(a.rest,-.34+.40*k+.012*math.sin(t*.12),-.62+.50*k,a.rest); p=rotz(p,math.radians(22)); return p+np.array([-.05,2.75,.0])/a.sc
     H=P(40)[a.headv].mean(0)*a.sc; print('head',H)
@@ -241,7 +241,7 @@ def bearhead():
     """grizzly close-up, rising from golden grass"""
     hf=lambda x,y: .06*fbm(x,y,48,3,.4); sky(-80,12,.10,dust=2.); sun(-86,14,6.,(1,.72,.45),.9); plate_card(P_+'dawn_h.exr',900,34,10,.85,(0,0,1.),pitch=6,zoff=-20)
     cols=((.045,.038,.016),(.26,.185,.08),(.55,.41,.21)); grassfield((-40,40,-1,100),(-4,4,1.6,12),cols,h=.55,dens=(26,3.),hf=hf,seed=8,wind=.10,seedheads=.5); rng=np.random.default_rng(4); nm=needle_mat(); bm=bark_mat(); cs=[conifer(f'con{i}',15+3*i,i,0,nm,bm,dens=.7) for i in range(3)]; treeline(cs,[(x,y) for x,y in zip(rng.uniform(-40,40,60),rng.uniform(30,90,60))],rng,(.6,1.1),hf)
-    a=Animal('bearBrown',None,strands=330000,rad=1.05,seg=6); cam=camera((0,0,1.),(0,4,1.),95,2.6,4)
+    a=Animal('bearBrown',None,strands=430000,rad=1.,seg=6,sub=3); cam=camera((0,0,1.),(0,4,1.),95,2.6,4)
     def P(t): k=float(sm(np.array(t),4,36)); p=bend_neck(a.rest,-.42+.50*k+.012*math.sin(t*.13),-.30-.42*k,a.rest); p=rotz(p,math.radians(58)); return p+np.array([-.95,5.3,-.05])/a.sc
     H=P(40)[a.headv].mean(0)*a.sc; print('head',H)
     def up(f): a.frame=a.time=f; a.pose(P(f-.25),P(f+.25)); keycam(cam,lambda t:(np.array([-.35,.25,1.08])+hand(t,.007,4),H+np.array([-.10-.0004*t,0,.02])+hand(t,.004,2),np.linalg.norm(H-np.array([-.35,.25,1.08]))-.12),f)
